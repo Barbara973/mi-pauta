@@ -107,12 +107,17 @@
   .yn.no{background:var(--iron-bg);color:var(--iron);border:1px solid rgba(215,154,154,0.3);}
   .ex-list li{list-style:none;border-bottom:1px solid var(--line);}
   .ex-list li:last-child{border-bottom:none;}
-  .ex{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 0;border:0;background:none;text-align:left;cursor:pointer;}
+  .exr{display:flex;align-items:center;gap:8px;}
+  .ex{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;flex:1;min-width:0;padding:10px 0;border:0;background:none;text-align:left;cursor:pointer;}
+  .et{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .kgw{display:flex;align-items:center;gap:4px;flex:none;font-size:12px;color:var(--muted);}
+  .kg{width:58px;padding:7px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:15px;text-align:center;}
+  .kg:focus{outline:2px solid var(--teal);outline-offset:1px;}
   .ex .chk{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--bg);}
   .ex[aria-pressed="true"] .chk{background:var(--done);border-color:var(--done);}
   .ex[aria-pressed="true"] .en,.ex[aria-pressed="true"] .ed{opacity:.45;}
   .ex .en{font-size:14.5px;}
-  .ex .ed{font-size:13px;color:var(--muted);font-weight:600;text-align:right;}
+  .ex .ed{font-size:13px;color:var(--teal);font-weight:600;}
   .blk-h{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--teal);margin:12px 0 2px;}
   .blk-h:first-child{margin-top:0;}
 
@@ -441,73 +446,62 @@ var TIPS = [
 ];
 
 /* ================= Ejercicio ================= */
-var BAND = {h:'Glúteo medio con banda · empieza por la derecha', it:[['Clamshell con banda','3 × 15 por lado'],['Abducción de cadera acostada de lado','3 × 12 por lado'],['Puente de glúteo sin peso','3 × 12']]};
-function walk(min, band, sub){ var b = [{h:'Caminata', it:[['Ritmo cómodo: puedes conversar', min + ' min']]}]; if (band) b.push(BAND); return {t: band ? 'Caminata + glúteo medio' : 'Caminata', sub: sub || (min + ' min'), b:b}; }
+function X(n, d, r, kg){ return {n:n, d:d, r:r, kg: kg !== false}; }
+function C(n, d){ return {n:n, d:d, kg:false}; }
+var BAND = {h:'Glúteo medio con banda · empieza por la derecha', it:[X('Clamshell con banda','3 × 15 por lado','30 s',false),X('Abducción de cadera acostada de lado','3 × 12 por lado','30 s',false),X('Puente de glúteo sin peso','3 × 12','45 s',false)]};
+var WARM = {h:'Calentamiento', it:[C('Bici estática suave','8 min')]};
+var R4 = 'Peso: el que te deja terminar cada serie sintiendo que podrías hacer 4 repeticiones más. Exhala al empujar y no aguantes la respiración.';
+var R3 = 'Peso: el que te deja terminar cada serie con 2–3 repeticiones de sobra.';
+var R2 = 'Peso: el que te deja terminar cada serie con 1–2 repeticiones de sobra.';
+function walk(min, band, sub){ var b = [{h:'Caminata', it:[C('Ritmo cómodo: puedes conversar', min + ' min')]}]; if (band) b.push(BAND); return {t: band ? 'Caminata + glúteo medio' : 'Caminata', sub: sub || (min + ' min'), b:b}; }
 var E = {
-  w1: {t:'Caminatas cortas', sub:'2 a 3 veces al día', b:[{h:'Hoy', it:[['Caminata suave','10–15 min'],['Repítela','2–3 veces en el día']]}], note:'Ritmo de paseo, sin apuro.'},
+  w1: {t:'Caminatas cortas', sub:'2 a 3 veces al día', b:[{h:'Hoy', it:[C('Caminata suave','10–15 min'),C('Repítela','2–3 veces en el día')]}], note:'Ritmo de paseo, sin apuro.'},
   rest: {t:'Descanso', sub:'Recupera', b:[], note:'Si te dan ganas, una caminata suave de 20 minutos.'},
   feriado: {t:'Descanso', sub:'Feriado', b:[], note:'Si te dan ganas, una caminata suave de 20–30 minutos.'},
-  travel21: {t:'Día de viaje', sub:'Camina en el aeropuerto', b:[{h:'Hoy', it:[['Camina en el aeropuerto en vez de esperar sentada','20–25 min en total'],['Tobillos en círculos y puntillas en el avión','20 de cada uno']]}]},
-  travel: {t:'Día de viaje', sub:'Muévete en las pausas', b:[{h:'Hoy', it:[['Levántate y camina','5 min cada 1–2 horas'],['Tobillos en círculos y puntillas, sentada','20 de cada uno, varias veces']]}]},
-  bike: {t:'Bici o caminata', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática suave','30 min'],['o caminata a ritmo cómodo','40 min']]}]},
-  long45: {t:'Cardio largo', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática','45 min'],['o caminata inclinada','45 min']]}]},
-  intervals: {t:'Cardio con intervalos', sub:'Bici o caminata inclinada', b:[{h:'30 min', it:[['Calentamiento suave','5 min'],['2 min moderado-fuerte + 2 min suave','× 5'],['Vuelta a la calma','5 min']]}], note:'Moderado-fuerte: puedes hablar solo con frases cortas.'},
-  legsA1: {t:'Piernas A · liviano', sub:'Gym, máquinas', b:[
-    {h:'Calentamiento', it:[['Bici estática suave','8 min']]},
-    {h:'Máquinas · ~50 % de tu peso habitual', it:[['Prensa de piernas','3 × 15'],['Extensión de cuádriceps','2 × 15'],['Curl femoral sentada','2 × 15'],['Abductores en máquina','3 × 15'],['Aductores en máquina','2 × 15'],['Gemelos sentada','2 × 15']]}, BAND],
-    note:'Esfuerzo 5 de 10: termina cada serie con 4–5 repeticiones de sobra. Exhala al empujar y no aguantes la respiración.'},
-  legsB1: {t:'Piernas B · liviano', sub:'Gym, máquinas', b:[
-    {h:'Calentamiento', it:[['Bici estática suave','8 min']]},
-    {h:'Máquinas · ~50 %', it:[['Hip thrust en máquina','3 × 15'],['Patada de glúteo en polea, de pie (derecha primero)','3 × 12 por lado'],['Curl femoral sentada','3 × 12'],['Abductores en máquina','3 × 15'],['Gemelos sentada','2 × 15']]}],
-    note:'Esfuerzo 5 de 10. En la polea, apóyate en la máquina con la mano, sin tirar.'},
-  legsA2: {t:'Piernas A · moderado', sub:'~65–70 %', b:[
-    {h:'Calentamiento', it:[['Bici estática','8 min']]},
-    {h:'Fuerza', it:[['Prensa de piernas','4 × 12'],['Sentadilla búlgara sin peso (derecha primero)','3 × 8 por lado'],['Extensión de cuádriceps','3 × 12'],['Curl femoral sentada','3 × 12'],['Abductores en máquina','3 × 15'],['Gemelos sentada','3 × 15']]}],
-    note:'Esfuerzo 6–7 de 10: 2–3 repeticiones de sobra.'},
-  legsB2: {t:'Piernas B · moderado', sub:'~65–70 %', b:[
-    {h:'Calentamiento', it:[['Bici estática','8 min']]},
-    {h:'Fuerza', it:[['Hip thrust en máquina','4 × 10'],['Step-up a cajón bajo sin peso (derecha primero)','3 × 10 por lado'],['Patada de glúteo en polea','3 × 12 por lado'],['Aductores en máquina','3 × 12'],['Abductores en máquina','3 × 15']]}],
-    note:'Esfuerzo 6–7 de 10.'},
-  legsA3: {t:'Piernas A · fuerte', sub:'~80 %', b:[
-    {h:'Calentamiento', it:[['Bici estática','8 min']]},
-    {h:'Fuerza', it:[['Prensa de piernas','4 × 8–10'],['Sentadilla búlgara sin peso (derecha primero)','3 × 10 por lado'],['Extensión de cuádriceps','3 × 10'],['Curl femoral sentada','3 × 10'],['Abductores en máquina','3 × 15']]}],
-    note:'Esfuerzo 7 de 10. Sigue sin barra sobre los hombros.'},
-  legsB3: {t:'Piernas B · fuerte', sub:'~80 %', b:[
-    {h:'Calentamiento', it:[['Bici estática','8 min']]},
-    {h:'Fuerza', it:[['Hip thrust en máquina','4 × 8–10'],['Prensa a una pierna (derecha primero)','3 × 10 por lado'],['Patada de glúteo en polea','3 × 12 por lado'],['Step-up a cajón sin peso','3 × 10 por lado'],['Aductores en máquina','3 × 12']]}],
-    note:'Esfuerzo 7 de 10.'},
-  hyroxA1: {t:'Hyrox adaptado', sub:'Sin brazos ni carrera', b:[{h:'Circuito', it:[['Bici: 3 min moderado-fuerte + 1 min suave','× 5'],['Estocadas caminando sin peso','3 × 20 pasos'],['Caminata inclinada rápida','10 min']]}]},
-  cf1: {t:'Vuelta a CrossFit · adaptado', sub:'Solo piernas y bici', b:[{h:'En la clase', it:[['Lo de piernas: prensa, sentadilla o estocadas sin peso','en vez de la barra'],['Bici','en vez de remo, ski, carrera y saltos'],['Glúteo medio con banda','en vez de lo de brazos']]}], note:'Pídele a tu coach que te escale la clase.'},
-  hyroxA2: {t:'Hyrox adaptado', sub:'Vuelve el trote suave', b:[{h:'Circuito', it:[['Trote suave 400 m + caminata 200 m','× 6'],['Remo en máquina, suave','3 × 500 m'],['Estocadas caminando sin peso','3 × 20 pasos'],['Bici','10 min']]}], note:'Trota con peto deportivo de alto impacto.'},
+  travel21: {t:'Día de viaje', sub:'Camina en el aeropuerto', b:[{h:'Hoy', it:[C('Camina en el aeropuerto en vez de esperar sentada','20–25 min en total'),C('Tobillos en círculos y puntillas en el avión','20 de cada uno')]}]},
+  travel: {t:'Día de viaje', sub:'Muévete en las pausas', b:[{h:'Hoy', it:[C('Levántate y camina','5 min cada 1–2 horas'),C('Tobillos en círculos y puntillas, sentada','20 de cada uno, varias veces')]}]},
+  bike: {t:'Bici o caminata', sub:'Suave', b:[{h:'Elige una', it:[C('Bici estática suave','30 min'),C('o caminata a ritmo cómodo','40 min')]}]},
+  long45: {t:'Cardio largo', sub:'Suave', b:[{h:'Elige una', it:[C('Bici estática','45 min'),C('o caminata inclinada','45 min')]}]},
+  intervals: {t:'Cardio con intervalos', sub:'Bici o caminata inclinada · 30 min', b:[{h:'30 min', it:[C('Calentamiento suave','5 min'),C('2 min moderado-fuerte + 2 min suave','× 5'),C('Vuelta a la calma','5 min')]}], note:'Moderado-fuerte: puedes hablar solo con frases cortas.'},
+  legsA1: {t:'Piernas A', sub:'Máquinas · 3 series de 12', b:[WARM,{h:'Fuerza', it:[X('Prensa de piernas','3 × 12','90 s'),X('Extensión de cuádriceps en máquina','3 × 12','60 s'),X('Curl femoral sentada','3 × 12','60 s'),X('Hip thrust de pie en máquina','3 × 12','60 s'),X('Abductores en máquina','3 × 15','45 s'),X('Gemelos sentada','3 × 15','45 s')]}, BAND], note:R4},
+  legsB1: {t:'Piernas B', sub:'Máquinas · foco glúteo', b:[WARM,{h:'Fuerza', it:[X('Hip thrust de pie en máquina','3 × 12','60 s'),X('Prensa a una pierna (derecha primero)','3 × 10 por lado','60 s'),X('Patada de glúteo en polea (derecha primero)','3 × 12 por lado','45 s'),X('Curl femoral sentada','3 × 12','60 s'),X('Aductores en máquina','3 × 15','45 s'),X('Abductores en máquina','3 × 15','45 s')]}], note:R4 + ' En la polea, apóyate con la mano sin tirar.'},
+  legsA2: {t:'Piernas A', sub:'Entra la sentadilla hack', b:[WARM,{h:'Fuerza', it:[X('Sentadilla hack','3 × 10','90 s'),X('Prensa de piernas','3 × 12','90 s'),X('Extensión de cuádriceps en máquina','3 × 12','60 s'),X('Curl femoral sentada','3 × 12','60 s'),X('Abductores en máquina','3 × 15','45 s'),X('Gemelos sentada','3 × 15','45 s')]}], note:R3 + ' Sentadilla hack: parte con poco peso; las almohadillas van sobre los hombros.'},
+  legsB2: {t:'Piernas B', sub:'Foco glúteo', b:[WARM,{h:'Fuerza', it:[X('Hip thrust de pie en máquina','4 × 10','90 s'),X('Sentadilla búlgara sin peso (derecha primero)','3 × 10 por lado','60 s',false),X('Prensa a una pierna (derecha primero)','3 × 10 por lado','60 s'),X('Patada de glúteo en polea (derecha primero)','3 × 12 por lado','45 s'),X('Curl femoral sentada','3 × 12','60 s'),X('Aductores en máquina','3 × 15','45 s')]}], note:R3},
+  legsA3: {t:'Piernas A', sub:'Más carga', b:[WARM,{h:'Fuerza', it:[X('Sentadilla hack','4 × 8','2 min'),X('Prensa de piernas','4 × 10','90 s'),X('Extensión de cuádriceps en máquina','3 × 12','60 s'),X('Curl femoral sentada','3 × 10','60 s'),X('Abductores en máquina','3 × 15','45 s')]}], note:R2},
+  legsB3: {t:'Piernas B', sub:'Más carga', b:[WARM,{h:'Fuerza', it:[X('Hip thrust de pie en máquina','4 × 8','2 min'),X('Prensa a una pierna (derecha primero)','3 × 10 por lado','60 s'),X('Sentadilla búlgara sin peso (derecha primero)','3 × 12 por lado','60 s',false),X('Patada de glúteo en polea (derecha primero)','3 × 12 por lado','45 s'),X('Curl femoral sentada','3 × 10','60 s'),X('Aductores en máquina','3 × 15','45 s')]}], note:R2},
+  hyroxA1: {t:'Hyrox adaptado', sub:'Sin brazos ni carrera', b:[{h:'Circuito', it:[C('Bici: 3 min moderado-fuerte + 1 min suave','× 5'),C('Estocadas caminando sin peso','3 × 20 pasos · 60 s'),C('Caminata inclinada rápida','10 min')]}]},
+  cf1: {t:'Vuelta a CrossFit · adaptado', sub:'Solo piernas y bici', b:[{h:'En la clase', it:[C('Lo de piernas: prensa, sentadilla o estocadas sin peso','en vez de la barra'),C('Bici','en vez de remo, ski, carrera y saltos'),C('Glúteo medio con banda','en vez de lo de brazos')]}], note:'Pídele a tu coach que te escale la clase.'},
+  hyroxA2: {t:'Hyrox adaptado', sub:'Vuelve el trote suave', b:[{h:'Circuito', it:[C('Trote suave 400 m + caminata 200 m','× 6'),C('Remo en máquina, suave','3 × 500 m · 90 s'),C('Estocadas caminando sin peso','3 × 20 pasos · 60 s'),C('Bici','10 min')]}], note:'Trota con el peto puesto.'},
   cf2: {t:'CrossFit · adaptado', sub:'Piernas con barra liviana', b:[
-    {h:'Sí', it:[['Sentadilla y peso muerto con barra','~50 % de tu carga'],['Remo en máquina','suave'],['Trote','suave']]},
-    {h:'Cambia por bici o piernas', it:[['Flexiones, press de banca, fondos, burpees','todavía no'],['Press sobre la cabeza, wall balls, kipping','todavía no']]}]},
-  arms1: {t:'Brazos y espalda · liviano', sub:'Sin pecho', b:[{h:'Máquinas y mancuernas · ~50 %', it:[['Remo sentada en máquina','3 × 12'],['Jalón al pecho','3 × 12'],['Face pull en polea','3 × 15'],['Curl de bíceps con mancuernas','3 × 12'],['Tríceps en polea hacia abajo','3 × 12']]}, BAND], note:'Nada de pecho ni de brazos por sobre la cabeza todavía. Esfuerzo 5–6 de 10.'},
-  legsBack: {t:'Piernas + espalda', sub:'Piernas fuerte, espalda liviana', b:[{h:'Fuerza', it:[['Prensa de piernas','4 × 10'],['Hip thrust en máquina','4 × 10'],['Curl femoral sentada','3 × 10'],['Remo sentada en máquina, liviano','3 × 12'],['Jalón al pecho, liviano','3 × 12']]}]},
-  jog: {t:'Trote suave', sub:'O caminata larga', b:[{h:'Elige una', it:[['Trote suave con peto de alto impacto','20 min'],['o caminata','45 min']]}]},
-  hyrox3: {t:'Hyrox', sub:'Sin pecho ni trineo', b:[{h:'Sesión', it:[['Carrera de 1 km a ritmo moderado','× 4, pausa 2 min'],['Remo','4 × 500 m'],['Ski erg, suave','3 × 250 m'],['Wall balls livianas','3 × 15'],['Estocadas caminando','3 × 20 pasos']]},{h:'Todavía no', it:[['Trineo y burpees','desde la semana 8']]}]},
-  cf3: {t:'CrossFit · sin pecho', sub:'Hombros livianos', b:[{h:'Sí', it:[['Cargas normales de piernas','con barra'],['Press sobre la cabeza','liviano'],['Remo, ski, trote','normal']]},{h:'Todavía no', it:[['Flexiones, banca, fondos','desde la semana 8'],['Burpees y kipping','desde la semana 8']]}]},
-  arms2: {t:'Brazos y hombros · moderado', sub:'Sin pecho', b:[{h:'Fuerza · ~65 %', it:[['Remo sentada en máquina','3 × 10'],['Jalón al pecho','3 × 10'],['Press militar con mancuernas livianas','3 × 12'],['Elevaciones laterales','3 × 12'],['Curl de bíceps','3 × 10'],['Tríceps en polea hacia abajo','3 × 10']]}, BAND]},
-  legsBack2: {t:'Piernas + espalda', sub:'Moderado-fuerte', b:[{h:'Fuerza', it:[['Sentadilla con barra','4 × 8 · ~70 %'],['Hip thrust','4 × 10'],['Peso muerto rumano','3 × 10'],['Remo sentada','3 × 10'],['Jalón al pecho','3 × 10']]}, BAND]},
-  hyrox4: {t:'Hyrox', sub:'Casi completo', b:[{h:'Sesión', it:[['Carrera de 1 km','× 4'],['Remo y ski','normal'],['Trineo','liviano'],['Wall balls','normal'],['Burpees sin flexión (pasos atrás)','3 × 8']]}]},
-  cf4: {t:'CrossFit · pecho suave', sub:'Vuelve el pecho', b:[{h:'Sí', it:[['Flexiones inclinadas en banco','3 × 8'],['Press de banca con mancuernas','3 × 10 · ~50 %'],['Burpees sin flexión','escalados'],['Saltos bajos al cajón','escalados']]},{h:'Todavía no', it:[['Fondos, kipping y muscle-ups','desde la semana 10–12']]}]},
-  arms3: {t:'Brazos + pecho suave', sub:'~50–65 %', b:[{h:'Fuerza', it:[['Press de banca con mancuernas','3 × 10 · ~50 %'],['Flexiones inclinadas','3 × 8'],['Remo sentada','3 × 10'],['Press militar con mancuernas','3 × 10'],['Curl de bíceps','3 × 10'],['Tríceps en polea','3 × 10']]}, BAND]},
-  hyroxN: {t:'Hyrox', sub:'Sesión normal', b:[{h:'Hoy', it:[['Sesión completa','con tus cargas']]}]},
-  cfN: {t:'CrossFit', sub:'Clase completa', b:[{h:'Hoy', it:[['Clase completa','sube el pecho de a poco']]}]},
-  armsN: {t:'Pesas · Brazos', sub:'Rutina normal', b:[{h:'Hoy', it:[['Tu rutina de brazos','normal']]}, BAND]},
-  armsBackN: {t:'Pesas · Brazos / Espalda', sub:'Rutina normal', b:[{h:'Hoy', it:[['Tu rutina de brazos y espalda','normal']]}, BAND]},
-  opt: {t:'Opcional', sub:'Entreno libre o descanso', b:[{h:'Si entrenas', it:[['Cardio suave o movilidad','30–45 min']]}]}
+    {h:'Sí', it:[C('Sentadilla y peso muerto con barra','la mitad de tu carga de antes'),C('Remo en máquina','suave'),C('Trote','suave')]},
+    {h:'Cambia por bici o piernas', it:[C('Flexiones, press de banca, fondos, burpees','todavía no'),C('Press sobre la cabeza, wall balls, kipping','todavía no')]}]},
+  arms1: {t:'Brazos y espalda', sub:'Sin pecho', b:[{h:'Fuerza', it:[X('Remo sentada en máquina','3 × 12','60 s'),X('Jalón al pecho','3 × 12','60 s'),X('Face pull en polea','3 × 15','45 s'),X('Curl de bíceps con mancuernas','3 × 12','45 s'),X('Tríceps en polea hacia abajo','3 × 12','45 s')]}, BAND], note:'Peso: el que te deja terminar con 4 repeticiones de sobra. Nada de pecho ni de brazos por sobre la cabeza todavía.'},
+  legsBack: {t:'Piernas + espalda', sub:'Piernas fuerte, espalda suave', b:[WARM,{h:'Fuerza', it:[X('Sentadilla hack','4 × 8','2 min'),X('Hip thrust de pie en máquina','4 × 10','90 s'),X('Curl femoral sentada','3 × 10','60 s'),X('Remo sentada en máquina','3 × 12','60 s'),X('Jalón al pecho','3 × 12','60 s')]}], note:'Piernas: 1–2 repeticiones de sobra. Espalda: 4 de sobra.'},
+  jog: {t:'Trote suave', sub:'O caminata larga', b:[{h:'Elige una', it:[C('Trote suave con el peto puesto','20 min'),C('o caminata','45 min')]}]},
+  hyrox3: {t:'Hyrox', sub:'Sin pecho ni trineo', b:[{h:'Sesión', it:[C('Carrera de 1 km a ritmo moderado','× 4 · 2 min de pausa'),C('Remo','4 × 500 m · 90 s'),C('Ski erg, suave','3 × 250 m · 60 s'),C('Wall balls livianas','3 × 15 · 60 s'),C('Estocadas caminando','3 × 20 pasos · 60 s')]},{h:'Todavía no', it:[C('Trineo y burpees','desde la semana 8')]}]},
+  cf3: {t:'CrossFit · sin pecho', sub:'Hombros livianos', b:[{h:'Sí', it:[C('Cargas normales de piernas','con barra'),C('Press sobre la cabeza','la mitad de tu carga de antes'),C('Remo, ski, trote','normal')]},{h:'Todavía no', it:[C('Flexiones, banca, fondos','desde la semana 8'),C('Burpees y kipping','desde la semana 8')]}]},
+  arms2: {t:'Brazos y hombros', sub:'Sin pecho', b:[{h:'Fuerza', it:[X('Remo sentada en máquina','3 × 10','60 s'),X('Jalón al pecho','3 × 10','60 s'),X('Press militar con mancuernas','3 × 12','60 s'),X('Elevaciones laterales','3 × 12','45 s'),X('Curl de bíceps con mancuernas','3 × 10','45 s'),X('Tríceps en polea hacia abajo','3 × 10','45 s')]}, BAND], note:'Peso: 2–3 repeticiones de sobra. En el press militar, parte con mancuernas livianas.'},
+  legsBack2: {t:'Piernas + espalda', sub:'Vuelve la barra', b:[WARM,{h:'Fuerza', it:[X('Sentadilla con barra','4 × 8','2 min'),X('Hip thrust de pie en máquina','4 × 10','90 s'),X('Peso muerto rumano con barra','3 × 10','90 s'),X('Remo sentada en máquina','3 × 10','60 s'),X('Jalón al pecho','3 × 10','60 s')]}, BAND], note:'Peso: 2 repeticiones de sobra. Sentadilla con barra: parte con la mitad de tu carga de antes.'},
+  hyrox4: {t:'Hyrox', sub:'Casi completo', b:[{h:'Sesión', it:[C('Carrera de 1 km','× 4 · 2 min de pausa'),C('Remo y ski','normal'),C('Trineo','la mitad de tu carga de antes'),C('Wall balls','normal'),C('Burpees sin flexión (pasos atrás)','3 × 8 · 60 s')]}]},
+  cf4: {t:'CrossFit · pecho suave', sub:'Vuelve el pecho', b:[{h:'Sí', it:[C('Flexiones inclinadas en banco','3 × 8 · 60 s'),C('Press de banca con mancuernas','3 × 10 · la mitad de tu peso de antes'),C('Burpees sin flexión','escalados'),C('Saltos bajos al cajón','escalados')]},{h:'Todavía no', it:[C('Fondos, kipping y muscle-ups','desde la semana 10–12')]}]},
+  arms3: {t:'Brazos + pecho', sub:'Vuelve el pecho, suave', b:[{h:'Fuerza', it:[X('Press de banca con mancuernas','3 × 10','90 s'),X('Flexiones inclinadas en banco','3 × 8','60 s',false),X('Remo sentada en máquina','3 × 10','60 s'),X('Press militar con mancuernas','3 × 10','60 s'),X('Curl de bíceps con mancuernas','3 × 10','45 s'),X('Tríceps en polea hacia abajo','3 × 10','45 s')]}, BAND], note:'Pecho: parte con la mitad del peso que usabas antes y 4 repeticiones de sobra.'},
+  hyroxN: {t:'Hyrox', sub:'Sesión normal', b:[{h:'Hoy', it:[C('Sesión completa','con tus cargas')]}]},
+  cfN: {t:'CrossFit', sub:'Clase completa', b:[{h:'Hoy', it:[C('Clase completa','sube el pecho de a poco')]}]},
+  armsN: {t:'Pesas · Brazos', sub:'Rutina normal', b:[{h:'Hoy', it:[C('Tu rutina de brazos','normal')]}, BAND]},
+  armsBackN: {t:'Pesas · Brazos / Espalda', sub:'Rutina normal', b:[{h:'Hoy', it:[C('Tu rutina de brazos y espalda','normal')]}, BAND]},
+  opt: {t:'Opcional', sub:'Entreno libre o descanso', b:[{h:'Si entrenas', it:[C('Cardio suave o movilidad','30–45 min')]}]}
 };
+var PROG = 'Anota los kilos de cada ejercicio: quedan guardados para la próxima vez. Si terminas todas las series con más repeticiones de sobra que las indicadas, sube 2,5–5 kg la siguiente sesión.';
 var SAFE = 'Detén ese ejercicio si sientes dolor (no cansancio), hinchazón o calor nuevo en alguna zona, o mareo. Entrena con el peto puesto y levántate lento de las máquinas.';
 var WEEKS = {
   1:{focus:'Caminar y descansar', yes:['Caminatas cortas varias veces al día','Mover tobillos y piernas'], no:['Pesas o gym','Levantar cosas pesadas','Brazos por sobre los hombros','Subir mucho las pulsaciones'], days:[E.w1,E.w1,E.w1,E.w1,E.w1,E.w1,E.w1]},
   2:{focus:'Caminar más', yes:['Caminatas de 30–40 min','Glúteo medio con banda','Puente de glúteo sin peso'], no:['Gym y pesas','Trotar o saltar','Brazos y abdominales','Brazos por sobre los hombros'], days:[E.travel21, walk(30, true), walk(35), E.travel, walk(35, false, '35 min, después del almuerzo'), walk(40, true), E.travel]},
-  3:{focus:'Vuelve el gym: piernas livianas', yes:['Máquinas de piernas, sentada o de pie','Bici estática suave','Caminatas largas'], no:['Ejercicios boca abajo','Barra sobre los hombros o mancuernas en las manos','Trotar, saltar o remo','Brazos, pecho y abdominales'], days:[E.legsA1, E.bike, E.legsB1, E.feriado, E.legsA1, walk(60, false, '45–60 min'), E.rest]},
-  4:{focus:'Piernas moderado', yes:['Cargas de ~65–70 %','Intervalos suaves en bici o caminata inclinada'], no:['Barra sobre los hombros','Trotar y saltar','Brazos y pecho'], days:[E.intervals, E.legsA2, walk(40, true), E.legsB2, E.legsA2, E.long45, E.rest]},
-  5:{focus:'Vuelve CrossFit desde el jueves', yes:['Piernas a ~80 %','Hyrox y CrossFit adaptados: piernas y bici'], no:['Brazos y pecho','Trotar y saltar'], days:[E.hyroxA1, E.legsA3, walk(40, true), E.cf1, E.legsB3, E.long45, E.rest]},
+  3:{focus:'Vuelve el gym: piernas', yes:['Prensa, extensión, curl femoral sentada, hip thrust de pie, abductores y aductores','Bici estática suave','Caminatas largas'], no:['Sentadilla hack (entra la semana 4)','Ejercicios boca abajo','Barra sobre los hombros o mancuernas en las manos','Trotar, saltar o remo','Brazos, pecho y abdominales'], days:[E.legsA1, E.bike, E.legsB1, E.feriado, E.legsA1, walk(60, false, '45–60 min'), E.rest]},
+  4:{focus:'Piernas: más carga', yes:['Sentadilla hack con poco peso','Hip thrust de pie a 4 series','Intervalos suaves en bici o caminata inclinada'], no:['Barra sobre los hombros','Trotar y saltar','Brazos y pecho'], days:[E.intervals, E.legsA2, walk(40, true), E.legsB2, E.legsA2, E.long45, E.rest]},
+  5:{focus:'Vuelve CrossFit desde el jueves', yes:['Piernas con 1–2 repeticiones de sobra','Hyrox y CrossFit adaptados: piernas y bici'], no:['Brazos y pecho','Trotar y saltar'], days:[E.hyroxA1, E.legsA3, walk(40, true), E.cf1, E.legsB3, E.long45, E.rest]},
   6:{focus:'Vuelven la espalda y el trote', yes:['Barra liviana en piernas','Remo y jalón livianos','Trote suave con peto de alto impacto'], no:['Pecho','Brazos por sobre la cabeza','Burpees y kipping'], days:[E.hyroxA2, E.cf2, E.arms1, E.cf2, E.legsBack, E.jog, E.rest]},
-  7:{focus:'Hombros livianos', yes:['Press sobre la cabeza liviano','Wall balls livianas','Hyrox sin trineo'], no:['Flexiones, banca y fondos','Burpees y kipping'], days:[E.hyrox3, E.cf3, E.arms2, E.cf3, E.legsBack2, E.opt, E.rest]},
-  8:{focus:'Vuelve el pecho, suave', yes:['Flexiones inclinadas','Banca con mancuernas a ~50 %','Saltos bajos'], no:['Fondos','Kipping y muscle-ups'], days:[E.hyrox4, E.cf4, E.arms3, E.cf4, E.legsBack2, E.opt, E.rest]},
+  7:{focus:'Hombros livianos', yes:['Press sobre la cabeza con la mitad de tu carga','Wall balls livianas','Hyrox sin trineo'], no:['Flexiones, banca y fondos','Burpees y kipping'], days:[E.hyrox3, E.cf3, E.arms2, E.cf3, E.legsBack2, E.opt, E.rest]},
+  8:{focus:'Vuelve el pecho, suave', yes:['Flexiones inclinadas','Banca con mancuernas: la mitad de tu peso de antes','Saltos bajos'], no:['Fondos','Kipping y muscle-ups'], days:[E.hyrox4, E.cf4, E.arms3, E.cf4, E.legsBack2, E.opt, E.rest]},
   9:{focus:'Rutina normal', yes:['CrossFit y Hyrox completos','Sube el pecho ~10 % por semana'], no:['Kipping, muscle-ups y fondos en anillas: desde la semana 10–12'], days:[E.hyroxN, E.cfN, E.armsN, E.cfN, E.armsBackN, E.opt, E.rest]}
 };
 function weekPlan(w){
@@ -828,25 +822,29 @@ function renderComidas(){
 
 function exKey(){ return 'mr-ej-' + selISO(); }
 function renderEj(){
-  var p = weekPlan(selW), s = p.days[selD], done = lsJSON(exKey(), {});
+  var p = weekPlan(selW), s = p.days[selD], done = lsJSON(exKey(), {}), kgs = lsJSON('mr-kg', {});
   var d = dateOf(selW, selD);
   var html = '<p class="kicker">' + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + ' · Semana ' + selW + '</p>';
   html += '<h2>' + esc(s.t) + '</h2><p class="lead">' + esc(s.sub) + '</p>';
   var pe = petoFor(d);
   if (pe) html += '<div class="note purple">' + esc(pe.t) + (iso(d) <= '2026-12-28' ? ': entrena con él puesto.' : ': para entrenar, ponte el peto.') + '</div>';
+  if (s.note) html += '<div class="note teal">' + esc(s.note) + '</div>';
+  if (s.b.some(function(bl){ return bl.it.some(function(x){ return !Array.isArray(x) && x.kg; }); })) html += '<div class="note green">' + esc(PROG) + '</div>';
   if (s.b.length) {
     html += '<div class="card">';
     s.b.forEach(function(blk, bi){
       html += '<div class="blk-h">' + esc(blk.h) + '</div><ul class="ex-list">';
       blk.it.forEach(function(it, ii){
+        var o = Array.isArray(it) ? {n:it[0], d:it[1], kg:false} : it;
         var k = bi + '|' + ii, on = !!done[k];
-        html += '<li><button type="button" class="ex" data-k="' + k + '" aria-pressed="' + on + '"><span class="chk" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="en">' + esc(it[0]) + '</span><span class="ed">' + esc(it[1]) + '</span></button></li>';
+        var meta = o.d + (o.r ? ' · descanso ' + o.r : '');
+        html += '<li class="exr"><button type="button" class="ex" data-k="' + k + '" aria-pressed="' + on + '"><span class="chk" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="et"><span class="en">' + esc(o.n) + '</span><span class="ed">' + esc(meta) + '</span></span></button>' +
+          (o.kg ? '<label class="kgw"><input class="kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="–" data-n="' + esc(o.n) + '" value="' + esc(kgs[o.n] || '') + '" aria-label="Kilos en ' + esc(o.n) + '"><span>kg</span></label>' : '') + '</li>';
       });
       html += '</ul>';
     });
     html += '</div>';
   }
-  if (s.note) html += '<div class="note teal">' + esc(s.note) + '</div>';
   html += '<h2 class="sec-title">Foco de la semana · ' + esc(p.focus) + '</h2>';
   html += '<div class="yesno"><div class="yn yes"><h4>Sí</h4><ul>' + p.yes.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
   if (p.no.length) html += '<div class="yn no"><h4>Todavía no</h4><ul>' + p.no.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -951,6 +949,12 @@ document.getElementById('food-body').addEventListener('change', function(e){
 document.getElementById('food-body').addEventListener('click', function(e){
   if (!e.target.closest('#shop-reset')) return;
   lsSet('mr-compras-w' + selW, '{}'); renderComidas();
+});
+document.getElementById('v-ejercicio').addEventListener('change', function(e){
+  var t = e.target; if (!t.classList.contains('kg')) return;
+  var m = lsJSON('mr-kg', {}), n = t.getAttribute('data-n');
+  if (t.value === '') delete m[n]; else m[n] = t.value;
+  lsSet('mr-kg', JSON.stringify(m));
 });
 document.getElementById('v-ejercicio').addEventListener('click', function(e){
   var b = e.target.closest('.ex'); if (!b) return;
