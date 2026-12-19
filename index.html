@@ -7,385 +7,979 @@
 <meta name="theme-color" content="#0e0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mi pauta">
-<title>Mi pauta</title>
+<meta name="apple-mobile-web-app-title" content="Mis rutinas">
+<title>Mis rutinas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap');
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
   :root{
-    --bg:#0e0e10;--card:#18181c;--card2:#1e1e24;--border:#2a2a35;--text:#f0eee8;--muted:#888899;
-    --accent1:#c8a96e;--accent2:#7b6fa0;--accent3:#5a8a6a;--accent4:#a06060;--accent5:#5580a0;--accent6:#7a9060;--r:12px;
+    --bg:#0e0e10;--card:#18181c;--card2:#1e1e24;--line:#2a2a35;--text:#f0eee8;--muted:#9a9aab;
+    --gold:#c8a96e;--iron:#d79a9a;--iron-bg:rgba(160,96,96,0.12);--green:#90c0a0;--green-bg:rgba(90,138,106,0.12);
+    --purple:#b0a0d0;--purple-bg:rgba(123,111,160,0.12);--teal:#7fc4c0;--teal-bg:rgba(90,150,150,0.13);--pink:#EE8DB1;
+    --am-ink:#F2B47A;--am-tint:#2B2119;--pm-ink:#B3B4F5;--pm-tint:#1E1E35;
+    --t-retinal:#EBC060;--t-retinal-bg:#352A10;--t-shot:#F48BAF;--t-shot-bg:#3B1A28;
+    --t-rest:#86CDA0;--t-rest-bg:#173126;--t-mask:#D9B48F;--t-mask-bg:#31261D;
+    --warn-ink:#F2CC78;--warn-bg:#33290F;--done:#86CDA0;--r:14px;
+    --serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   }
   html{-webkit-text-size-adjust:100%;}
-  body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-  header{padding:calc(40px + env(safe-area-inset-top)) 24px 28px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
-  header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(200,169,110,0.12) 0%,transparent 70%);pointer-events:none;}
-  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent1);font-weight:600;margin-bottom:14px;}
-  h1{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(26px,6vw,44px);line-height:1.1;margin-bottom:14px;font-weight:400;}
-  h1 em{font-style:italic;color:var(--accent1);}
-  .subtitle{font-size:13px;color:var(--muted);max-width:520px;margin:0 auto 20px;line-height:1.6;}
-  .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
-  .tag{font-size:11px;padding:4px 12px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:var(--card);}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45;-webkit-font-smoothing:antialiased;}
+  button{font:inherit;color:inherit;}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 
-  .nav{display:flex;overflow-x:auto;gap:8px;padding:14px 16px;justify-content:flex-start;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;background:rgba(14,14,16,0.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);scrollbar-width:none;}
-  .nav::-webkit-scrollbar{display:none;}
-  .nav-btn:first-child{margin-left:auto;}.nav-btn:last-child{margin-right:auto;}
-  .nav-btn{flex-shrink:0;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;}
-  .nav-btn.active{background:var(--accent1);color:#0e0e10;border-color:var(--accent1);font-weight:600;}
-  .nav-btn:focus-visible{outline:2px solid var(--accent1);outline-offset:2px;}
+  /* Arriba: semana y días */
+  .top{position:sticky;top:0;z-index:50;background:rgba(14,14,16,0.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;}
+  .wrap{max-width:820px;margin:0 auto;}
+  .wk-row{display:flex;align-items:center;gap:8px;}
+  .wk-arrow{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center;}
+  .wk-arrow:disabled{opacity:.3;cursor:default;}
+  .wk-mid{flex:1;min-width:0;text-align:center;}
+  .wk-title{font-family:var(--serif);font-size:24px;line-height:1.1;}
+  .wk-title em{font-style:italic;color:var(--gold);}
+  .wk-dates{font-size:12px;color:var(--muted);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wk-today{flex:none;border:1px solid var(--gold);color:var(--gold);background:none;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;}
+  .wk-today[hidden]{display:none;}
+  .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px;}
+  .day{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-width:0;}
+  .day .d1{font-size:12px;font-weight:700;}
+  .day .d2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .day.is-today .d1{color:var(--gold);}
+  .day.is-today .d1::after{content:" •";}
+  .day[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);}
+  .day[aria-pressed="true"] .d1,.day[aria-pressed="true"] .d2{color:#0e0e10;}
 
-  main{max-width:820px;margin:0 auto;padding:24px 16px calc(60px + env(safe-area-inset-bottom));}
-  section{display:none;animation:fadeIn .3s ease;}
-  section.visible{display:block;}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  main{max-width:820px;margin:0 auto;padding:18px 14px calc(96px + env(safe-area-inset-bottom));}
+  .view{display:none;animation:fadeIn .25s ease;}
+  .view.on{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view{animation:none;}}
 
-  .day-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
-  .pill{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',Georgia,serif;font-size:18px;flex-shrink:0;}
-  .day-title{font-family:'DM Serif Display',Georgia,serif;font-size:22px;}
-  .day-sub{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:3px;}
-  .today{display:inline-block;margin-left:8px;font-family:'DM Sans',system-ui,sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(200,169,110,0.15);color:var(--accent1);vertical-align:middle;}
+  h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;margin-bottom:4px;}
+  .kicker{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;color:var(--gold);margin-bottom:6px;}
+  .lead{font-size:14px;color:var(--muted);margin-bottom:14px;}
+  .sec-title{font-family:var(--serif);font-size:20px;margin:22px 0 10px;font-weight:400;}
 
-  .meal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 16px;margin-bottom:14px;}
-  .meal-card.iron{border-color:rgba(160,96,96,0.55);}
-  .meal-name{font-weight:600;font-size:13px;color:var(--accent1);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
-  .meal-card.iron .meal-name{color:#d79a9a;}
-  .meal-items li{list-style:none;font-size:14px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;}
-  .meal-items li:last-child{border-bottom:none;}
-  .food{color:var(--text);min-width:0;}
-  .grams{color:var(--muted);font-weight:600;font-size:13px;text-align:right;max-width:55%;flex-shrink:0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;margin-bottom:12px;}
+  .card-h{font-weight:700;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .card.iron{border-color:rgba(215,154,154,0.45);}
+  .card.iron .card-h{color:var(--iron);}
+  .pill{font-size:10.5px;letter-spacing:.5px;padding:2px 8px;border-radius:99px;background:var(--iron-bg);color:var(--iron);font-weight:700;text-transform:none;}
+  .rows li{list-style:none;font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;}
+  .rows li:last-child{border-bottom:none;}
+  .rows .a{min-width:0;}
+  .rows .b{color:var(--muted);font-weight:600;font-size:13px;text-align:right;flex-shrink:0;max-width:50%;}
+  .bul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;}
+  .bul li::marker{color:var(--gold);}
 
-  .note{background:rgba(200,169,110,0.1);border:1px solid rgba(200,169,110,0.3);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--accent1);margin-bottom:16px;line-height:1.6;}
-  .note.green{background:rgba(90,138,106,0.1);border-color:rgba(90,138,106,0.3);color:#90c0a0;}
-  .note.purple{background:rgba(123,111,160,0.1);border-color:rgba(123,111,160,0.3);color:#b0a0d0;}
-  .note.red{background:rgba(160,96,96,0.1);border-color:rgba(160,96,96,0.35);color:#d79a9a;}
+  .note{border-radius:var(--r);padding:12px 14px;font-size:13.5px;line-height:1.55;margin-bottom:12px;background:rgba(200,169,110,0.1);border:1px solid rgba(200,169,110,0.3);color:var(--gold);}
+  .note.green{background:var(--green-bg);border-color:rgba(90,138,106,0.35);color:var(--green);}
+  .note.purple{background:var(--purple-bg);border-color:rgba(123,111,160,0.35);color:var(--purple);}
+  .note.iron{background:var(--iron-bg);border-color:rgba(215,154,154,0.35);color:var(--iron);}
+  .note.teal{background:var(--teal-bg);border-color:rgba(127,196,192,0.35);color:var(--teal);}
 
-  .tips{display:grid;gap:12px;}
-  .tip{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;}
-  .tip-ic{font-size:20px;line-height:1.2;flex-shrink:0;}
-  .tip-t{font-weight:600;font-size:14px;margin-bottom:4px;}
-  .tip-d{font-size:13px;color:var(--muted);line-height:1.55;}
+  .seg{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+  .seg::-webkit-scrollbar{display:none;}
+  .seg button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;}
+  .seg button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0e0e10;}
 
-  .shop-cat{margin-bottom:22px;}
-  .shop-title{font-family:'DM Serif Display',Georgia,serif;font-size:18px;color:var(--accent1);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
-  .shop-list li{list-style:none;border-bottom:1px solid var(--border);}
+  /* Hoy */
+  .hcard{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin-bottom:12px;cursor:pointer;}
+  .hcard .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;}
+  .hcard .ic svg{width:22px;height:22px;}
+  .hc-k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}
+  .hc-t{font-family:var(--serif);font-size:19px;line-height:1.2;margin:2px 0 4px;}
+  .hc-l{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px;}
+  .c-ej .ic{background:var(--teal-bg);color:var(--teal);} .c-ej .hc-k{color:var(--teal);}
+  .c-food .ic{background:rgba(200,169,110,0.12);color:var(--gold);} .c-food .hc-k{color:var(--gold);}
+  .c-face .ic{background:var(--t-shot-bg);color:var(--pink);} .c-face .hc-k{color:var(--pink);}
+
+  /* Ejercicio */
+  .yesno{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
+  @media (min-width:600px){.yesno{grid-template-columns:1fr 1fr;}}
+  .yn{border-radius:var(--r);padding:12px 14px;font-size:13.5px;}
+  .yn h4{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+  .yn ul{padding-left:16px;display:flex;flex-direction:column;gap:3px;}
+  .yn.yes{background:var(--green-bg);color:var(--green);border:1px solid rgba(90,138,106,0.35);}
+  .yn.no{background:var(--iron-bg);color:var(--iron);border:1px solid rgba(215,154,154,0.3);}
+  .ex-list li{list-style:none;border-bottom:1px solid var(--line);}
+  .ex-list li:last-child{border-bottom:none;}
+  .ex{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 0;border:0;background:none;text-align:left;cursor:pointer;}
+  .ex .chk{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--bg);}
+  .ex[aria-pressed="true"] .chk{background:var(--done);border-color:var(--done);}
+  .ex[aria-pressed="true"] .en,.ex[aria-pressed="true"] .ed{opacity:.45;}
+  .ex .en{font-size:14.5px;}
+  .ex .ed{font-size:13px;color:var(--muted);font-weight:600;text-align:right;}
+  .blk-h{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--teal);margin:12px 0 2px;}
+  .blk-h:first-child{margin-top:0;}
+
+  /* Compras */
+  .shop-cat{margin-bottom:18px;}
+  .shop-title{font-family:var(--serif);font-size:18px;color:var(--gold);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+  .shop-list li{list-style:none;border-bottom:1px solid var(--line);}
   .shop-list li:last-child{border-bottom:none;}
   .shop-list label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:10px 0;cursor:pointer;}
-  .shop-check{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent1);}
+  .shop-check{width:18px;height:18px;flex-shrink:0;accent-color:var(--gold);}
   .shop-name{flex:1;min-width:0;}
   .shop-qty{color:var(--muted);font-size:13px;font-weight:600;text-align:right;max-width:45%;}
   .shop-list input:checked ~ .shop-name,.shop-list input:checked ~ .shop-qty{text-decoration:line-through;opacity:.45;}
-  .shop-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;color:var(--muted);}
-  .btn{padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;cursor:pointer;}
+  .shop-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;color:var(--muted);}
+  .btn{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12.5px;cursor:pointer;}
+  .tip{display:flex;gap:12px;align-items:flex-start;}
+  .tip-ic{font-size:20px;line-height:1.2;flex-shrink:0;}
+  .tip-t{font-weight:700;font-size:14.5px;margin-bottom:3px;}
+  .tip-d{font-size:13.5px;color:var(--muted);line-height:1.55;}
+
+  /* Cara */
+  .cara-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px;}
+  .badge{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;}
+  .t-retinal{background:var(--t-retinal-bg);color:var(--t-retinal);}
+  .t-shot{background:var(--t-shot-bg);color:var(--t-shot);}
+  .t-rest{background:var(--t-rest-bg);color:var(--t-rest);}
+  .t-mask{background:var(--t-mask-bg);color:var(--t-mask);}
+  .week-chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px;}
+  .wchip{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:700;padding:4px 1px;border-radius:10px;text-align:center;opacity:.55;min-width:0;}
+  .wchip b{font-size:11px;}
+  .wchip.sel{opacity:1;outline:1.5px solid currentColor;}
+  .alert{padding:11px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;font-weight:500;margin-bottom:14px;}
+  .pause{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;}
+  .pause-btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px 7px 8px;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .pause-btn .sw{position:relative;flex:none;width:32px;height:18px;border-radius:999px;background:var(--line);}
+  .pause-btn .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--text);transition:left .15s ease;}
+  .pause-btn[aria-pressed="true"]{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent;}
+  .pause-btn[aria-pressed="true"] .sw{background:var(--warn-ink);}
+  .pause-btn[aria-pressed="true"] .sw::after{left:16px;background:var(--warn-bg);}
+  .pause-note{font-size:12.5px;color:var(--muted);flex:1;min-width:180px;}
+  .moments{display:grid;grid-template-columns:1fr;gap:14px;}
+  @media (min-width:760px){.moments{grid-template-columns:1fr 1fr;align-items:start;}}
+  .moment{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;}
+  .m-head{display:flex;align-items:center;gap:10px;padding:12px 16px;}
+  .am .m-head{background:var(--am-tint);color:var(--am-ink);}
+  .pm .m-head{background:var(--pm-tint);color:var(--pm-ink);}
+  .m-head svg{width:22px;height:22px;flex:none;}
+  .m-title{display:flex;flex-direction:column;min-width:0;}
+  .m-title h3{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.15;}
+  .m-sub{font-size:12.5px;font-weight:600;opacity:.9;}
+  .m-count{margin-left:auto;font-size:12.5px;font-weight:700;white-space:nowrap;}
+  .steps{list-style:none;padding:0 16px;}
+  .steps li + li .step{border-top:1px solid var(--line);}
+  .step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:11px;align-items:start;width:100%;padding:12px 0;border:0;background:none;text-align:left;cursor:pointer;}
+  .step .chk{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);margin-top:1px;}
+  .step[aria-pressed="true"] .chk{background:var(--done);border-color:var(--done);color:var(--bg);}
+  .step[aria-pressed="true"] .s-name,.step[aria-pressed="true"] .s-how{opacity:.5;}
+  .s-body{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .s-cat{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  .s-name{font-size:15px;font-weight:600;line-height:1.3;}
+  .s-name.plain{font-style:italic;}
+  .s-how{font-size:13.5px;color:var(--muted);}
+  .tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;margin-top:2px;}
+  .tag-acid{background:var(--warn-bg);color:var(--warn-ink);}
+  .m-foot{padding:11px 16px 14px;font-size:13px;font-weight:600;color:var(--am-ink);border-top:1px solid var(--line);}
+  .grp{margin:12px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .grp .n{background:var(--line);color:var(--text);border-radius:999px;padding:1px 7px;font-size:11px;letter-spacing:0;}
+  .arr-list{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;}
+  .arr-row{display:flex;align-items:center;gap:12px;padding:11px 14px;}
+  .arr-row + .arr-row{border-top:1px solid var(--line);}
+  .arr-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+  .arr-name{font-weight:600;font-size:14.5px;line-height:1.3;}
+  .arr-row.on .arr-name::before{content:"✓ ";color:var(--done);}
+  .arr-what{font-size:13px;color:var(--muted);}
+  .arr-btn{flex:none;align-self:flex-start;border:1.5px solid var(--pink);background:none;color:var(--pink);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;}
+  .arr-row.on .arr-btn,.arr-row.off .arr-btn{border-color:var(--line);color:var(--muted);font-weight:600;font-size:12.5px;}
+  .arr-row.off .arr-name{text-decoration:line-through;color:var(--muted);}
+  .wk{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .wk-l{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t-retinal);}
+  .seg2{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:3px;gap:2px;align-self:flex-start;}
+  .seg2 button{border:0;background:none;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;}
+  .seg2 button[aria-pressed="true"]{background:var(--t-retinal-bg);color:var(--t-retinal);}
+  .wk-note{font-size:12.5px;color:var(--muted);}
+  .empty{padding:11px 14px;font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:16px;}
+  .fine{font-size:12px;color:var(--muted);margin-top:14px;}
+
+  /* Barra de abajo */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(20,20,24,0.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+  .tabbar .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;border-radius:12px;}
+  .tab svg{width:23px;height:23px;}
+  .tab[aria-current="page"]{color:var(--gold);background:rgba(200,169,110,0.1);}
 </style>
 </head>
 <body>
 
-<header>
-  <p class="eyebrow">Hierro y minerales · Antiinflamatoria</p>
-  <h1>Pauta <em>Bárbara</em></h1>
-  <p class="subtitle">Gramajes exactos para no comer de más ni de menos. El almuerzo es la comida del hierro; la cena cumple el rol post-entreno.</p>
-  <div class="tags">
-    <span class="tag">🎯 1.950–2.050 kcal</span>
-    <span class="tag">🥩 ~130 g proteína</span>
-    <span class="tag">🩸 Foco hierro</span>
-    <span class="tag">🍚 Meal prep domingo</span>
-    <span class="tag">🍷 Finde flexible</span>
+<header class="top">
+  <div class="wrap">
+    <div class="wk-row">
+      <button class="wk-arrow" id="wk-prev" type="button" aria-label="Semana anterior">‹</button>
+      <div class="wk-mid"><div class="wk-title" id="wk-title">Semana 1</div><div class="wk-dates" id="wk-dates"></div></div>
+      <button class="wk-arrow" id="wk-next" type="button" aria-label="Semana siguiente">›</button>
+      <button class="wk-today" id="wk-today" type="button" hidden>Hoy</button>
+    </div>
+    <div class="days" id="days" role="group" aria-label="Días"></div>
   </div>
 </header>
 
-<nav class="nav" aria-label="Secciones">
-  <button class="nav-btn" data-s="0">Lunes</button>
-  <button class="nav-btn" data-s="1">Martes</button>
-  <button class="nav-btn" data-s="2">Miércoles</button>
-  <button class="nav-btn" data-s="3">Jueves</button>
-  <button class="nav-btn" data-s="4">Viernes</button>
-  <button class="nav-btn" data-s="5">Finde</button>
-  <button class="nav-btn" data-s="6">✨ Claves</button>
-  <button class="nav-btn" data-s="7">🛒 Compras</button>
-</nav>
-
 <main>
-
-<!-- LUNES -->
-<section id="sec-0">
-  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">L</div><div><div class="day-title">Lunes</div><div class="day-sub">Hyrox</div></div></div>
-  <div class="note green">La leche Protein+ del café ya aporta 12–16 g de proteína, así que la proteína en polvo del café es opcional. Si la sacas, te ahorras unas 60 kcal y la pauta sigue con proteína de sobra.</div>
-  <div class="note">Hyrox es tu día más exigente: no te saltes la colación pre-entreno. La cena es tu comida post-entreno. Después de entrenar, toma agua para reponer lo que sudaste.</div>
-  <div id="m-0"></div>
-</section>
-
-<!-- MARTES -->
-<section id="sec-1">
-  <div class="day-head"><div class="pill" style="background:rgba(123,111,160,0.15);color:var(--accent2)">M</div><div><div class="day-title">Martes</div><div class="day-sub">CrossFit</div></div></div>
-  <div class="note red">Las lentejas tienen hierro vegetal: el pimentón crudo (vitamina C) hace que se absorba mucho mejor.</div>
-  <div id="m-1"></div>
-</section>
-
-<!-- MIERCOLES -->
-<section id="sec-2">
-  <div class="day-head"><div class="pill" style="background:rgba(90,138,106,0.15);color:var(--accent3)">X</div><div><div class="day-title">Miércoles</div><div class="day-sub">Pesas · Brazos</div></div></div>
-  <div class="note red">Los choritos y las almejas están entre los alimentos con más hierro. Sirven los pelados congelados; si no hay, usa camarones en el mismo gramaje.</div>
-  <div id="m-2"></div>
-</section>
-
-<!-- JUEVES -->
-<section id="sec-3">
-  <div class="day-head"><div class="pill" style="background:rgba(160,96,96,0.15);color:var(--accent4)">J</div><div><div class="day-title">Jueves</div><div class="day-sub">CrossFit</div></div></div>
-  <div id="m-3"></div>
-</section>
-
-<!-- VIERNES -->
-<section id="sec-4">
-  <div class="day-head"><div class="pill" style="background:rgba(85,128,160,0.15);color:var(--accent5)">V</div><div><div class="day-title">Viernes</div><div class="day-sub">Pesas · Brazos / Espalda</div></div></div>
-  <div id="m-4"></div>
-</section>
-
-<!-- FINDE -->
-<section id="sec-5">
-  <div class="day-head"><div class="pill" style="background:rgba(122,144,96,0.15);color:var(--accent6)">S/D</div><div><div class="day-title">Sábado y Domingo</div><div class="day-sub">Sábado: entreno opcional · Flexible · Incluye vino</div></div></div>
-  <div class="note green">¿Entrenas el sábado? Come como un día de semana hasta después del entreno: desayuno fijo, colación pre-entreno (yogurt protein + fruta) y un almuerzo con carbohidrato + proteína. Si descansas, sigue la estructura flexible de abajo.</div>
-  <div class="note purple">Mantén la proteína como prioridad en al menos 2 comidas. El resto, con más libertad de cantidad y combinaciones. Tus 2 copas de vino (~150 ml c/u) van acompañando la comida más "libre" del día, no en ayunas.</div>
-  <div class="meal-card">
-    <div class="meal-name">Estructura sugerida</div>
-    <ul class="meal-items">
-      <li><span class="food">Desayuno</span><span class="grams">igual que semana, o más relajado</span></li>
-      <li><span class="food">Almuerzo</span><span class="grams">vacuno, pescado o mariscos + carbo + verdura + palta</span></li>
-      <li><span class="food">Comida libre (1 al día)</span><span class="grams">lo que se te antoje</span></li>
-      <li><span class="food">Vino tinto o blanco</span><span class="grams">2 copas (~150 ml c/u)</span></li>
-    </ul>
-  </div>
-  <div class="note red">Buen día para un plato con mucho hierro: un asado de vacuno magro o unos choritos al vapor con limón.</div>
-</section>
-
-<!-- CLAVES -->
-<section id="sec-6">
-  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">✨</div><div><div class="day-title">Claves de la pauta</div><div class="day-sub">Hierro · Minerales · Antiinflamatoria</div></div></div>
-  <div class="tips" id="tips"></div>
-</section>
-
-<!-- COMPRAS -->
-<section id="sec-7">
-  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">🛒</div><div><div class="day-title">Lista de compras</div><div class="day-sub">Para la semana (lunes a viernes)</div></div></div>
-  <div class="note">Cantidades para la semana completa + un pequeño margen. El whey y la creatina no están porque ya los tienes.</div>
-  <div class="note green">El pote de 800 g de griego Protein Quillayes alcanza justo para las 5 colaciones. Si un día lo cambias por un Soprole Protein+ o un Full Pro, es 1 pote en vez de los 150 g. Si no encuentras camote, usa papa en el mismo gramaje.</div>
-  <div class="shop-bar"><span id="shop-count"></span><button class="btn" id="shop-reset" type="button">Desmarcar todo</button></div>
-  <div id="shop-list"></div>
-</section>
-
+  <section class="view" id="v-hoy" aria-label="Hoy"></section>
+  <section class="view" id="v-comidas" aria-label="Comidas">
+    <div class="seg" id="food-seg">
+      <button type="button" data-f="menu" aria-pressed="true">Menú del día</button>
+      <button type="button" data-f="compras" aria-pressed="false">🛒 Compras</button>
+      <button type="button" data-f="claves" aria-pressed="false">✨ Claves</button>
+    </div>
+    <div id="food-body"></div>
+  </section>
+  <section class="view" id="v-ejercicio" aria-label="Ejercicio"></section>
+  <section class="view" id="v-cara" aria-label="Cara">
+    <div id="cara-top"></div>
+    <div class="moments">
+      <section class="moment am" aria-labelledby="am-t">
+        <header class="m-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          <div class="m-title"><h3 id="am-t">Mañana</h3><span class="m-sub" id="am-sub"></span></div>
+          <span class="m-count" id="am-count"></span>
+        </header>
+        <ol class="steps" id="am"></ol>
+        <p class="m-foot" id="am-foot"></p>
+      </section>
+      <section class="moment pm" aria-labelledby="pm-t">
+        <header class="m-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <div class="m-title"><h3 id="pm-t">Noche</h3><span class="m-sub" id="pm-sub"></span></div>
+          <span class="m-count" id="pm-count"></span>
+        </header>
+        <ol class="steps" id="pm"></ol>
+      </section>
+    </div>
+    <h2 class="sec-title" id="productos">Mis productos</h2>
+    <p class="lead">Toca "Llegó" cuando recibas cada uno: desde ese momento aparece en la rutina. Cuando uno se acabe, toca "Se acabó".</p>
+    <div id="prods"></div>
+    <h2 class="sec-title">Reglas de oro</h2>
+    <div class="card"><ul class="bul" id="cara-rules"></ul></div>
+    <h2 class="sec-title">Notas</h2>
+    <div class="card"><ul class="bul" id="cara-notes"></ul></div>
+    <p class="fine">Toca un paso para marcarlo como hecho. Todo se guarda en este celular.</p>
+  </section>
 </main>
 
+<nav class="tabbar" aria-label="Secciones">
+  <div class="wrap">
+    <button class="tab" type="button" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>Hoy</button>
+    <button class="tab" type="button" data-v="comidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3.5 4-3.5 8h3.5"/></svg>Comidas</button>
+    <button class="tab" type="button" data-v="ejercicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Ejercicio</button>
+    <button class="tab" type="button" data-v="cara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.4 0 7 3.4 7 8 0 5-3.3 10-7 10s-7-5-7-10c0-4.6 2.6-8 7-8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/></svg>Cara</button>
+  </div>
+</nav>
+
 <script>
-const DESAYUNO = {name:"Desayuno (fijo)", items:[
-  ["Whey isolate Gold Standard (o 1 botella Colun Yoghurt Protein Plus)","30 g (1 scoop)"],
-  ["Creatina","5 g"],
-  ["Leche Protein+ vainilla o Power natural (café)","200 ml"],
-  ["Proteína en polvo para el café (opcional)","15 g"],
-  ["Avena","35 g"],
-  ["Berries mix","165 g"]
-]};
-const POSTRE = {name:"Postre", items:[["Jalea con proteína","1 unidad"]]};
-const ALM = "Almuerzo · comida del hierro";
-
-const meals = [
-// LUNES
-[
-  DESAYUNO,
-  {name:"Colación 11:00 h", items:[["Manzana roja","150 g"],["Queso de cabra","30 g"]]},
-  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Posta negra o lomo liso (vacuno magro)","130 g"],["Brócoli","150 g"],["Palta","40 g"],["Jugo de limón","a gusto"]]},
-  {name:"Colación pre-entreno (~17:00 h)", items:[["Yogurt griego Protein Quillayes","150 g"],["Plátano","100 g"]]},
-  {name:"Cena (post-entreno)", items:[["Arroz blanco cocido","150 g"],["Pechuga de pollo (o pavo)","150 g"],["Zanahoria","100 g"],["Espinaca","100 g"]]},
-  POSTRE
-],
-// MARTES
-[
-  DESAYUNO,
-  {name:"Colación 11:00 h", items:[["Piña","150 g"],["Quesillo light","40 g"]]},
-  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Lentejas cocidas","150 g"],["Acelga","150 g"],["Pimentón rojo crudo","80 g"],["Pepitas de zapallo","15 g"],["Palta","40 g"]]},
-  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Mango","100 g"]]},
-  {name:"Cena (post-entreno)", items:[["Pavo","150 g"],["Camote (si no hay: papa)","150 g"],["Espinaca","100 g"]]},
-  POSTRE
-],
-// MIERCOLES
-[
-  DESAYUNO,
-  {name:"Colación 11:00 h", items:[["Plátano","100 g"],["Quesillo light","40 g"]]},
-  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Choritos o almejas pelados (si no hay: camarones)","150 g"],["Betarraga","100 g"],["Lechuga","80 g"],["Pepitas de zapallo","15 g"],["Jugo de limón","a gusto"]]},
-  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Berries mix","80 g"]]},
-  {name:"Cena (post-entreno)", items:[["Garbanzos cocidos","150 g"],["Espinaca","100 g"],["Palta","40 g"],["Pan pita integral","60 g"]]},
-  POSTRE
-],
-// JUEVES
-[
-  DESAYUNO,
-  {name:"Colación 11:00 h", items:[["Mango","150 g"],["Queso de cabra","30 g"]]},
-  {name:ALM, iron:true, items:[["Fideos integrales cocidos","120 g"],["Carne molida magra (5–7 % grasa)","130 g"],["Salsa de tomate natural","100 g"],["Brócoli","150 g"]]},
-  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Manzana roja","100 g"]]},
-  {name:"Cena (post-entreno)", items:[["Salmón","150 g"],["Papa cocida","150 g"],["Zanahoria","100 g"],["Lechuga","80 g"]]},
-  POSTRE
-],
-// VIERNES
-[
-  DESAYUNO,
-  {name:"Colación 11:00 h", items:[["Manzana roja","150 g"],["Quesillo light","40 g"]]},
-  {name:ALM, iron:true, items:[["Quinoa cocida","120 g"],["Lomo liso o filete (vacuno magro)","130 g"],["Acelga","150 g"],["Palta","40 g"],["Jugo de limón","a gusto"]]},
-  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Piña","100 g"]]},
-  {name:"Cena (post-entreno)", items:[["Garbanzos cocidos","150 g"],["Espinaca","100 g"],["Pan pita integral","60 g"],["Huevo duro","1 unidad"],["Tomate","100 g"]]},
-  POSTRE
-]
-];
-
-const tips = [
-  ["🥩","El almuerzo es la comida del hierro","Vacuno magro, mariscos o legumbres, siempre con algo de vitamina C en el mismo plato: limón, pimentón crudo, brócoli o tomate."],
-  ["🥛","Lácteos lejos del almuerzo","Yogurt, quesos y leche van en el desayuno, las colaciones y la cena. En el almuerzo, el calcio le quita hierro a la comida."],
-  ["☕","Café y té","Tómalos al menos 1 hora antes o después del almuerzo."],
-  ["🐔","Pollo una vez a la semana","Si no te gusta, cámbialo por pavo o vacuno magro en el mismo gramaje."],
-  ["🫘","Semillas","Las pepitas de zapallo aportan zinc, magnesio y hierro. También sirven 15 g de almendras o nueces en una colación."],
-  ["🐟","Antiinflamatoria","Salmón o jurel 1–2 veces por semana, y cúrcuma, jengibre y aceite de oliva al cocinar."],
-  ["🫀","Hígado (opcional)","Tiene muchísimo hierro, pero también mucha vitamina A: máximo 100 g una vez a la semana."],
-  ["🧂","Sal","Usa sal común con moderación. Evita las sales 'light' o dietéticas: reemplazan el sodio por potasio."],
-  ["💧","Agua","2 a 2,5 litros al día, más los días de entreno."],
-  ["🛋️","Semana sin entrenar","Misma pauta, sin bajar porciones. La colación pre-entreno pasa a ser tu colación de la tarde."]
-];
-
-const shopping = [
-  {cat:"🥩 Proteínas", items:[
-    ["Vacuno magro (posta negra, lomo liso o filete)","300 g"],
-    ["Carne molida magra (5–7 % grasa)","150 g"],
-    ["Pechuga de pollo (o pavo)","150–200 g"],
-    ["Pavo (filete o trutro deshuesado)","150–200 g"],
-    ["Salmón","200 g"],
-    ["Choritos o almejas pelados (congelados sirven)","150–200 g"],
-    ["Huevos","6 unidades"],
-    ["Garbanzos (secos o 2 latas cocidos)","250 g / 2 latas"],
-    ["Lentejas (secas o 1 lata cocida)","100 g / 1 lata"]
-  ]},
-  {cat:"🍚 Carbohidratos", items:[
-    ["Arroz blanco","250 g crudo"],
-    ["Fideos integrales","1 paquete (250 g)"],
-    ["Quinoa","1 paquete (200 g)"],
-    ["Papas","2–3 unidades (300 g)"],
-    ["Camote (si no hay, 1 papa más)","1 unidad (150–200 g)"],
-    ["Pan pita integral","1 paquete"]
-  ]},
-  {cat:"🥦 Verduras", items:[
-    ["Brócoli","300–400 g"],
-    ["Espinaca","1 bolsa grande (300–400 g)"],
-    ["Acelga","1 atado"],
-    ["Pimentón rojo","1 unidad"],
-    ["Tomates","3 unidades"],
-    ["Zanahoria","300 g"],
-    ["Betarraga","2 unidades (200 g)"],
-    ["Lechuga","1 unidad"],
-    ["Palta","3–4 unidades"],
-    ["Limones","4 unidades"]
-  ]},
-  {cat:"🍎 Frutas", items:[
-    ["Manzana roja","4 unidades"],
-    ["Piña","1 unidad (o 250 g ya cortada)"],
-    ["Mango","2 unidades"],
-    ["Plátano","2 unidades"],
-    ["Berries mix (fresco o congelado)","~1 kg"]
-  ]},
-  {cat:"🧀 Lácteos y quesos", items:[
-    ["Yogurt griego Protein Quillayes","1 pote (800 g)"],
-    ["Jalea con proteína","5 unidades"],
-    ["Queso de cabra","60–100 g"],
-    ["Quesillo light","1 unidad (~200–250 g)"],
-    ["Leche Protein+ vainilla o Protein+ Power natural","1 L (5 vasos)"],
-    ["Colun Yoghurt Protein Plus (si lo usas en vez del whey)","5 botellas"]
-  ]},
-  {cat:"🌰 Semillas", items:[
-    ["Pepitas de zapallo","1 bolsita (100 g)"]
-  ]},
-  {cat:"🧂 Otros", items:[
-    ["Aceite de oliva","el que tengas en casa"],
-    ["Sal común (no 'light' ni dietética), pimienta, especias","según tu gusto"],
-    ["Cúrcuma y jengibre","opcional"],
-    ["Vino (tinto o blanco, para el finde)","1 botella"]
-  ]}
-];
-
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
-function buildMeals(dayIndex){
-  const c=document.getElementById('m-'+dayIndex);
-  c.innerHTML=meals[dayIndex].map(meal=>
-    `<div class="meal-card${meal.iron?' iron':''}"><div class="meal-name">${esc(meal.name)}</div><ul class="meal-items">${meal.items.map(it=>`<li><span class="food">${esc(it[0])}</span><span class="grams">${esc(it[1])}</span></li>`).join('')}</ul></div>`
-  ).join('');
-}
-function buildTips(){
-  document.getElementById('tips').innerHTML=tips.map(t=>
-    `<div class="tip"><span class="tip-ic" aria-hidden="true">${t[0]}</span><div><div class="tip-t">${esc(t[1])}</div><div class="tip-d">${esc(t[2])}</div></div></div>`
-  ).join('');
-}
-
-/* Compras: lo marcado se guarda en el celular */
-const KEY='mi-pauta-compras-v2';
-function loadChecks(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
-function saveChecks(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
-let checks=loadChecks();
-function itemId(cat,name){return cat+'|'+name;}
-function buildShopping(){
-  const c=document.getElementById('shop-list');
-  c.innerHTML=shopping.map(cat=>
-    `<div class="shop-cat"><div class="shop-title">${esc(cat.cat)}</div><ul class="shop-list">${cat.items.map(it=>{
-      const id=itemId(cat.cat,it[0]);
-      return `<li><label><input type="checkbox" class="shop-check" data-id="${esc(id)}"${checks[id]?' checked':''}><span class="shop-name">${esc(it[0])}</span><span class="shop-qty">${esc(it[1])}</span></label></li>`;
-    }).join('')}</ul></div>`
-  ).join('');
-  updateCount();
-}
-function updateCount(){
-  const all=document.querySelectorAll('.shop-check');
-  const done=[...all].filter(x=>x.checked).length;
-  document.getElementById('shop-count').textContent=`${done} de ${all.length} listos`;
-}
-document.getElementById('shop-list').addEventListener('change',e=>{
-  const t=e.target; if(!t.classList.contains('shop-check')) return;
-  if(t.checked) checks[t.dataset.id]=1; else delete checks[t.dataset.id];
-  saveChecks(checks); updateCount();
-});
-document.getElementById('shop-reset').addEventListener('click',()=>{
-  checks={}; saveChecks(checks);
-  document.querySelectorAll('.shop-check').forEach(x=>{x.checked=false;});
-  updateCount();
-});
-
-/* Navegación: abre en el día de hoy */
-const N=8;
-function showSec(i){
-  i=Math.max(0,Math.min(N-1,i|0));
-  document.querySelectorAll('main > section').forEach((s,idx)=>s.classList.toggle('visible', idx===i));
-  document.querySelectorAll('.nav-btn').forEach((b,idx)=>{
-    const on=idx===i; b.classList.toggle('active',on);
-    if(on){b.setAttribute('aria-current','page'); b.scrollIntoView({block:'nearest',inline:'center'});} else b.removeAttribute('aria-current');
-  });
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-document.querySelector('.nav').addEventListener('click',e=>{
-  const b=e.target.closest('.nav-btn'); if(!b) return;
-  const i=+b.dataset.s; history.replaceState(null,'','#'+i); showSec(i);
-});
-function todayIndex(){const d=new Date().getDay(); return (d===0||d===6)?5:d-1;}
-
-for(let i=0;i<5;i++) buildMeals(i);
-buildTips();
-buildShopping();
 (function(){
-  const t=todayIndex();
-  const head=document.querySelector('#sec-'+t+' .day-title');
-  if(head) head.insertAdjacentHTML('beforeend','<span class="today">Hoy</span>');
-  const h=parseInt(location.hash.slice(1),10);
-  showSec(Number.isNaN(h)?t:h);
-})();
+'use strict';
 
-/* App instalable y sin conexión */
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+/* ================= Fechas y semanas ================= */
+var START = new Date(2026, 11, 14);      // lunes de la semana 1
+var MAXW = 12;
+var DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+var ABBR = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+var MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function iso(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dayStart(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function dateOf(w, i){ var d = new Date(START); d.setDate(d.getDate() + (w - 1) * 7 + i); return d; }
+function todayPos(){
+  var t = dayStart(new Date());
+  var diff = Math.round((t - START) / 86400000);
+  if (diff < 0) return {w:1, i:0};
+  var w = Math.floor(diff / 7) + 1, i = diff % 7;
+  if (w > MAXW) w = MAXW;
+  return {w:w, i:i};
 }
+var TODAY = todayPos();
+var selW = TODAY.w, selD = TODAY.i;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsJSON(k, def){ try { var v = JSON.parse(lsGet(k)); return v == null ? def : v; } catch(e){ return def; } }
+function rows(items){ return '<ul class="rows">' + items.map(function(it){ return '<li><span class="a">' + esc(it[0]) + '</span><span class="b">' + esc(it[1]) + '</span></li>'; }).join('') + '</ul>'; }
+
+/* ================= Comidas ================= */
+var DESAYUNO = {n:'Desayuno (fijo)', it:[
+  ['Whey isolate Gold Standard (o 1 botella Colun Yoghurt Protein Plus)','30 g (1 scoop)'],
+  ['Creatina','5 g'],
+  ['Leche Protein+ vainilla o Power natural (café)','200 ml'],
+  ['Proteína en polvo para el café (opcional)','15 g'],
+  ['Avena','35 g'],
+  ['Berries mix','165 g']
+]};
+var POSTRE = {n:'Postre', it:[['Jalea con proteína','1 unidad']]};
+function col11(a, b){ return {n:'Colación 11:00 h', it:[a, b]}; }
+function tarde(f){ return {n:'Colación de la tarde (~17:00 h)', it:[['Yogurt griego Protein Quillayes','150 g'], f]}; }
+
+var BASE = [
+  // Lunes
+  [DESAYUNO, col11(['Manzana roja','150 g'],['Queso de cabra','30 g']),
+   {n:'Almuerzo simple', iron:true, it:[['Arroz cocido (del domingo)','120 g'],['Carne molida magra salteada (del domingo)','130 g'],['Brócoli','150 g'],['Palta','40 g'],['Limón','a gusto']]},
+   tarde(['Plátano','100 g']),
+   {n:'Cena rápida', iron:true, it:[['Lomo liso a la plancha (5 min)','150 g'],['Papa o camote cocido','150 g'],['Espinaca','100 g']]},
+   POSTRE],
+  // Martes
+  [DESAYUNO, col11(['Piña','150 g'],['Quesillo light','40 g']),
+   {n:'Almuerzo simple', iron:true, it:[['Lentejas guisadas (lata o del domingo)','150 g'],['Arroz cocido','120 g'],['Pimentón rojo crudo','80 g'],['Pepitas de zapallo','15 g']]},
+   tarde(['Mango','100 g']),
+   {n:'Cena rápida', iron:true, it:[['Choritos de lata al natural (escurridos) o congelados','150 g'],['Crema de mariscos en sobre (opcional, sin agregar sal)','½ sobre'],['Arroz cocido','120 g'],['Lechuga','80 g'],['Limón','a gusto']]},
+   POSTRE],
+  // Miércoles
+  [DESAYUNO, col11(['Plátano','100 g'],['Quesillo light','40 g']),
+   {n:'Almuerzo simple', it:[['Quinoa cocida (del domingo)','120 g'],['Pavo al horno (del domingo)','130 g'],['Espinaca o acelga salteada','150 g'],['Palta','40 g']]},
+   tarde(['Berries mix','80 g']),
+   {n:'Cena rápida', iron:true, it:[['Garbanzos cocidos (lata)','150 g'],['Espinaca','100 g'],['Tomate','100 g'],['Pan pita integral','60 g'],['Palta','40 g']]},
+   POSTRE],
+  // Jueves
+  [DESAYUNO, col11(['Mango','150 g'],['Queso de cabra','30 g']),
+   {n:'Almuerzo simple', iron:true, it:[['Fideos integrales cocidos','120 g'],['Carne molida magra en salsa de tomate (del domingo)','130 g'],['Salsa de tomate natural','100 g'],['Brócoli','150 g']]},
+   tarde(['Manzana roja','100 g']),
+   {n:'Cena rápida', it:[['Salmón al horno o airfryer (12 min)','150 g'],['Papa cocida','150 g'],['Zanahoria','100 g'],['Lechuga','80 g']]},
+   POSTRE],
+  // Viernes
+  [DESAYUNO, col11(['Manzana roja','150 g'],['Quesillo light','40 g']),
+   {n:'Almuerzo simple', it:[['Arroz cocido','120 g'],['Pollo o pavo al horno (del domingo)','130 g'],['Lechuga','80 g'],['Tomate','100 g'],['Palta','40 g']]},
+   tarde(['Piña','100 g']),
+   {n:'Cena rápida', iron:true, it:[['Hamburguesa casera de vacuno magro (del congelador)','130 g'],['Pan pita integral','60 g'],['Tomate','100 g'],['Lechuga','80 g']]},
+   POSTRE]
+];
+
+var REGLAS = ['Mitad del plato: verduras o ensalada.','Proteína del tamaño de tu mano: primero vacuno, pescado o mariscos; si no hay, pollo o huevos.','Carbohidrato del tamaño de tu puño.','Un poco de palta o aceite de oliva.','Proteína fuerte en al menos 2 comidas del día.','Agua durante todo el día.'];
+var WATITA = [['Pan pita integral con pavo o pollo, palta y tomate','1 pita (60 g) + 100 g'],['Huevos duros','2'],['Manzana','1'],['Almendras','20 g'],['Colun Yoghurt Protein Plus (si lo llevas frío)','1 botella'],['Agua','1 litro']];
+
+var FD = {
+  fuera: function(t, sub){ return {k:'fuera', t:t, sub:sub || 'Eliges dentro de lo que haya'}; },
+  viaje: function(t, sub){ return {k:'viaje', t:t, sub:sub}; },
+  fiesta: function(t, sub){ return {k:'fiesta', t:t, sub:sub}; },
+  finde: function(prep){ return {k:'finde', prep:!!prep}; },
+  menu: function(i, extra){ return {k:'menu', i:i, extra:extra}; }
+};
+
+var S2_MAR = [DESAYUNO, col11(['Piña','150 g'],['Quesillo light','40 g']),
+  {n:'Almuerzo simple', iron:true, it:[['Arroz cocido','120 g'],['Carne molida magra salteada','130 g'],['Brócoli','150 g'],['Palta','40 g']]},
+  tarde(['Plátano','100 g']),
+  {n:'Cena rápida', it:[['Salmón al horno o airfryer','150 g'],['Papa cocida','150 g'],['Lechuga','80 g']]}, POSTRE];
+var S2_MIE = [DESAYUNO, col11(['Manzana roja','150 g'],['Quesillo light','40 g']),
+  {n:'Almuerzo simple', iron:true, it:[['Lentejas (lata)','150 g'],['Arroz cocido','120 g'],['Pimentón rojo crudo','80 g'],['Pepitas de zapallo','15 g']]},
+  tarde(['Mango','100 g']),
+  {n:'Cena rápida', iron:true, it:[['Lomo liso a la plancha','150 g'],['Camote cocido','150 g'],['Espinaca','100 g']]}, POSTRE];
+
+function foodDay(w, i){
+  if (w === 1) return FD.fuera('Fuera de casa', 'Eliges dentro de lo que haya');
+  if (w === 2) {
+    return [
+      FD.viaje('Día de viaje', 'Vuelta a casa'),
+      {k:'custom', meals:S2_MAR},
+      {k:'custom', meals:S2_MIE, note:'Esta noche deja lista la watita de mañana y cuece 2 huevos.'},
+      FD.viaje('Viaje y Nochebuena', 'Watita para el camino'),
+      FD.fiesta('Navidad', 'Disfruta, con orden'),
+      FD.fuera('Fuera de casa', 'Eliges dentro de lo que haya'),
+      FD.viaje('Vuelta a casa', 'Compras y meal prep si llegas con energía')
+    ][i];
+  }
+  if (w === 3 && i === 2) return FD.menu(2, 'Noche de Año Nuevo: cena libre con las reglas del plato.');
+  if (w === 3 && i === 3) return FD.fiesta('Año Nuevo', 'Feriado');
+  if (i === 5) return FD.finde(false);
+  if (i === 6) return FD.finde(true);
+  return FD.menu(i);
+}
+function dayMeals(fd){ return fd.k === 'menu' ? BASE[fd.i] : (fd.k === 'custom' ? fd.meals : null); }
+
+var SHOP_S2 = [
+  {cat:'🥩 Proteínas', items:[['Carne molida magra (5–7 % grasa)','150 g'],['Salmón','150 g'],['Lomo liso','150 g'],['Pavo laminado o pechuga cocida (watita)','100 g'],['Huevos','6 unidades'],['Lentejas','1 lata']]},
+  {cat:'🍚 Carbohidratos', items:[['Arroz (si no tienes)','1 paquete chico'],['Papa','1–2 unidades'],['Camote','1 unidad'],['Pan pita integral','1 paquete']]},
+  {cat:'🥦 Verduras', items:[['Brócoli','150 g'],['Espinaca','1 bolsa chica'],['Pimentón rojo','1 unidad'],['Tomates','2 unidades'],['Lechuga','1 unidad'],['Palta','2 unidades'],['Limones','2 unidades']]},
+  {cat:'🍎 Frutas', items:[['Manzana roja','3 unidades'],['Piña cortada','250 g'],['Plátano','2 unidades'],['Mango','1 unidad'],['Berries mix','500 g']]},
+  {cat:'🧀 Lácteos', items:[['Yogurt griego Protein Quillayes','3 potes chicos o 1 grande'],['Quesillo light','1 unidad chica'],['Leche Protein+ (si no tienes)','1 L'],['Colun Yoghurt Protein Plus','2 botellas'],['Jalea con proteína','3 unidades']]},
+  {cat:'🌰 Semillas', items:[['Pepitas de zapallo','1 bolsita'],['Almendras (watita)','1 bolsita']]}
+];
+var SHOP_BASE = [
+  {cat:'🥩 Proteínas', items:[['Carne molida magra (5–7 % grasa)','400 g'],['Lomo liso','150 g'],['Pavo o pollo (filete)','300 g'],['Salmón','150–200 g'],['Choritos en lata al natural o congelados','1–2 latas o 1 bolsa'],['Huevos','6 unidades'],['Lentejas','1 lata (o 100 g secas)'],['Garbanzos','1 lata']]},
+  {cat:'🍚 Carbohidratos', items:[['Arroz','200 g crudo'],['Quinoa','1 paquete chico'],['Fideos integrales','1 paquete'],['Papas','3 unidades (300 g)'],['Camote (opcional)','1 unidad'],['Pan pita integral','1 paquete']]},
+  {cat:'🥦 Verduras', items:[['Brócoli','300–400 g'],['Espinaca o acelga','1 bolsa grande'],['Pimentón rojo','1 unidad'],['Tomates','4 unidades'],['Lechuga','1 unidad'],['Zanahoria','2 unidades'],['Palta','3 unidades'],['Limones','4 unidades'],['Ajo','1 cabeza']]},
+  {cat:'🍎 Frutas', items:[['Manzana roja','4 unidades'],['Piña','1 unidad (o 250 g cortada)'],['Mango','2 unidades'],['Plátano','2 unidades'],['Berries mix (fresco o congelado)','~1 kg']]},
+  {cat:'🧀 Lácteos', items:[['Yogurt griego Protein Quillayes','1 pote (800 g)'],['Jalea con proteína','5 unidades'],['Queso de cabra','60–100 g'],['Quesillo light','1 unidad'],['Leche Protein+ vainilla o Power natural','1 L'],['Colun Yoghurt Protein Plus (si lo usas)','5 botellas']]},
+  {cat:'🌰 Semillas', items:[['Pepitas de zapallo','1 bolsita (100 g)']]},
+  {cat:'🧂 Otros', items:[['Tomate triturado o salsa natural','1 caja'],['Crema de mariscos en sobre (opcional)','1 sobre'],['Aceite de oliva','el que tengas'],['Sal común (no "light" ni dietética)','según tu gusto'],['Cúrcuma y jengibre','opcional'],['Vino (para el finde)','1 botella']]}
+];
+function shopFor(w){
+  if (w === 1) return null;
+  if (w === 2) return {list:SHOP_S2, note:'Compra corta: solo para martes y miércoles y la watita del jueves. Te vas el 24 y vuelves el 27.'};
+  if (w === 3) return {list:SHOP_BASE, note:'Si el domingo 27 llegas cansada, compra el lunes y cocina para 3 días. Miércoles 31 y jueves 1 hay celebración: puedes comprar un poco menos.'};
+  return {list:SHOP_BASE, note:'Cantidades para lunes a viernes. El whey y la creatina no están porque ya los tienes.'};
+}
+
+var PREP = [
+  'Cuece el arroz (unos 500 g cocido) y la quinoa (150 g cocida).',
+  'Saltea 260 g de carne molida: la mitad sola (lunes) y la mitad con salsa de tomate (jueves).',
+  'Forma una hamburguesa de 130 g y congélala para el viernes.',
+  'Hornea 260 g de pavo o pollo (miércoles y viernes).',
+  'Cuece el brócoli al dente y lava la lechuga y la espinaca.',
+  'Si los choritos son congelados, el martes en la mañana pásalos al refrigerador.',
+  'Los fideos cuécelos el miércoles en la noche.'
+];
+
+var TIPS = [
+  ['🥩','Comidas con hierro','Van marcadas en rojo: vacuno magro, choritos, lentejas y garbanzos. Siempre con algo de vitamina C en el mismo plato: limón, pimentón crudo, brócoli o tomate.'],
+  ['⏱️','Almuerzo de 2 minutos','Todo sale de los tuppers del domingo: carbohidrato + proteína + verdura. Lo que se cocina en el momento es la cena, y tarda 10–15 min.'],
+  ['🥛','Lácteos lejos de las comidas con hierro','Yogurt, quesos y leche van en el desayuno y las colaciones, al menos 1 hora antes o después del almuerzo y la cena.'],
+  ['☕','Café y té','Tómalos al menos 1 hora antes o después del almuerzo y la cena.'],
+  ['🐔','Pollo una vez a la semana','Si no te gusta, cámbialo por pavo o vacuno magro en el mismo gramaje.'],
+  ['🦪','Choritos','Sirven de lata al natural (escurridos) o congelados en bolsa. Al ajillo, al vapor o con ½ sobre de crema de mariscos: esa crema trae mucha sal, así que no le agregues más. Si no hay choritos, sirven almejas en lata o camarones.'],
+  ['🌰','Semillas','Las pepitas de zapallo aportan zinc, magnesio y hierro.'],
+  ['🐟','Antiinflamatoria','Salmón o jurel 1–2 veces por semana; cúrcuma, jengibre y aceite de oliva al cocinar.'],
+  ['🫀','Hígado (opcional)','Tiene muchísimo hierro, pero también mucha vitamina A: máximo 100 g una vez a la semana.'],
+  ['🧂','Sal','Usa sal común con moderación. Evita las sales "light" o dietéticas: reemplazan el sodio por potasio.'],
+  ['💧','Agua','2 a 2,5 litros al día, más los días de entreno.'],
+  ['🍽️','Sin bajar porciones','Aunque una semana entrenes menos, come la pauta completa: la proteína es la que más importa.']
+];
+
+/* ================= Ejercicio ================= */
+var BAND = {h:'Glúteo medio con banda · empieza por la derecha', it:[['Clamshell con banda','3 × 15 por lado'],['Abducción de cadera acostada de lado','3 × 12 por lado'],['Puente de glúteo sin peso','3 × 12']]};
+function walk(min, band, sub){ var b = [{h:'Caminata', it:[['Ritmo cómodo: puedes conversar', min + ' min']]}]; if (band) b.push(BAND); return {t: band ? 'Caminata + glúteo medio' : 'Caminata', sub: sub || (min + ' min'), b:b}; }
+var E = {
+  w1: {t:'Caminatas cortas', sub:'2 a 3 veces al día', b:[{h:'Hoy', it:[['Caminata suave','10–15 min'],['Repítela','2–3 veces en el día']]}], note:'Ritmo de paseo, sin apuro.'},
+  rest: {t:'Descanso', sub:'Recupera', b:[], note:'Si te dan ganas, una caminata suave de 20 minutos.'},
+  feriado: {t:'Descanso', sub:'Feriado', b:[], note:'Si te dan ganas, una caminata suave de 20–30 minutos.'},
+  travel: {t:'Día de viaje', sub:'Muévete en las pausas', b:[{h:'Hoy', it:[['Levántate y camina','5 min cada 1–2 horas'],['Tobillos en círculos y puntillas, sentada','20 de cada uno, varias veces']]}]},
+  bike: {t:'Bici o caminata', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática suave','30 min'],['o caminata a ritmo cómodo','40 min']]}]},
+  long45: {t:'Cardio largo', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática','45 min'],['o caminata inclinada','45 min']]}]},
+  intervals: {t:'Cardio con intervalos', sub:'Bici o caminata inclinada', b:[{h:'30 min', it:[['Calentamiento suave','5 min'],['2 min moderado-fuerte + 2 min suave','× 5'],['Vuelta a la calma','5 min']]}], note:'Moderado-fuerte: puedes hablar solo con frases cortas.'},
+  legsA1: {t:'Piernas A · liviano', sub:'Gym, máquinas', b:[
+    {h:'Calentamiento', it:[['Bici estática suave','8 min']]},
+    {h:'Máquinas · ~50 % de tu peso habitual', it:[['Prensa de piernas','3 × 15'],['Extensión de cuádriceps','2 × 15'],['Curl femoral sentada','2 × 15'],['Abductores en máquina','3 × 15'],['Aductores en máquina','2 × 15'],['Gemelos sentada','2 × 15']]}, BAND],
+    note:'Esfuerzo 5 de 10: termina cada serie con 4–5 repeticiones de sobra. Exhala al empujar y no aguantes la respiración.'},
+  legsB1: {t:'Piernas B · liviano', sub:'Gym, máquinas', b:[
+    {h:'Calentamiento', it:[['Bici estática suave','8 min']]},
+    {h:'Máquinas · ~50 %', it:[['Hip thrust en máquina','3 × 15'],['Patada de glúteo en polea, de pie (derecha primero)','3 × 12 por lado'],['Curl femoral sentada','3 × 12'],['Abductores en máquina','3 × 15'],['Gemelos sentada','2 × 15']]}],
+    note:'Esfuerzo 5 de 10. En la polea, apóyate en la máquina con la mano, sin tirar.'},
+  legsA2: {t:'Piernas A · moderado', sub:'~65–70 %', b:[
+    {h:'Calentamiento', it:[['Bici estática','8 min']]},
+    {h:'Fuerza', it:[['Prensa de piernas','4 × 12'],['Sentadilla búlgara sin peso (derecha primero)','3 × 8 por lado'],['Extensión de cuádriceps','3 × 12'],['Curl femoral sentada','3 × 12'],['Abductores en máquina','3 × 15'],['Gemelos sentada','3 × 15']]}],
+    note:'Esfuerzo 6–7 de 10: 2–3 repeticiones de sobra.'},
+  legsB2: {t:'Piernas B · moderado', sub:'~65–70 %', b:[
+    {h:'Calentamiento', it:[['Bici estática','8 min']]},
+    {h:'Fuerza', it:[['Hip thrust en máquina','4 × 10'],['Step-up a cajón bajo sin peso (derecha primero)','3 × 10 por lado'],['Patada de glúteo en polea','3 × 12 por lado'],['Aductores en máquina','3 × 12'],['Abductores en máquina','3 × 15']]}],
+    note:'Esfuerzo 6–7 de 10.'},
+  legsA3: {t:'Piernas A · fuerte', sub:'~80 %', b:[
+    {h:'Calentamiento', it:[['Bici estática','8 min']]},
+    {h:'Fuerza', it:[['Prensa de piernas','4 × 8–10'],['Sentadilla búlgara sin peso (derecha primero)','3 × 10 por lado'],['Extensión de cuádriceps','3 × 10'],['Curl femoral sentada','3 × 10'],['Abductores en máquina','3 × 15']]}],
+    note:'Esfuerzo 7 de 10. Sigue sin barra sobre los hombros.'},
+  legsB3: {t:'Piernas B · fuerte', sub:'~80 %', b:[
+    {h:'Calentamiento', it:[['Bici estática','8 min']]},
+    {h:'Fuerza', it:[['Hip thrust en máquina','4 × 8–10'],['Prensa a una pierna (derecha primero)','3 × 10 por lado'],['Patada de glúteo en polea','3 × 12 por lado'],['Step-up a cajón sin peso','3 × 10 por lado'],['Aductores en máquina','3 × 12']]}],
+    note:'Esfuerzo 7 de 10.'},
+  hyroxA1: {t:'Hyrox adaptado', sub:'Sin brazos ni carrera', b:[{h:'Circuito', it:[['Bici: 3 min moderado-fuerte + 1 min suave','× 5'],['Estocadas caminando sin peso','3 × 20 pasos'],['Caminata inclinada rápida','10 min']]}]},
+  cf1: {t:'Vuelta a CrossFit · adaptado', sub:'Solo piernas y bici', b:[{h:'En la clase', it:[['Lo de piernas: prensa, sentadilla o estocadas sin peso','en vez de la barra'],['Bici','en vez de remo, ski, carrera y saltos'],['Glúteo medio con banda','en vez de lo de brazos']]}], note:'Pídele a tu coach que te escale la clase.'},
+  hyroxA2: {t:'Hyrox adaptado', sub:'Vuelve el trote suave', b:[{h:'Circuito', it:[['Trote suave 400 m + caminata 200 m','× 6'],['Remo en máquina, suave','3 × 500 m'],['Estocadas caminando sin peso','3 × 20 pasos'],['Bici','10 min']]}], note:'Trota con peto deportivo de alto impacto.'},
+  cf2: {t:'CrossFit · adaptado', sub:'Piernas con barra liviana', b:[
+    {h:'Sí', it:[['Sentadilla y peso muerto con barra','~50 % de tu carga'],['Remo en máquina','suave'],['Trote','suave']]},
+    {h:'Cambia por bici o piernas', it:[['Flexiones, press de banca, fondos, burpees','todavía no'],['Press sobre la cabeza, wall balls, kipping','todavía no']]}]},
+  arms1: {t:'Brazos y espalda · liviano', sub:'Sin pecho', b:[{h:'Máquinas y mancuernas · ~50 %', it:[['Remo sentada en máquina','3 × 12'],['Jalón al pecho','3 × 12'],['Face pull en polea','3 × 15'],['Curl de bíceps con mancuernas','3 × 12'],['Tríceps en polea hacia abajo','3 × 12']]}, BAND], note:'Nada de pecho ni de brazos por sobre la cabeza todavía. Esfuerzo 5–6 de 10.'},
+  legsBack: {t:'Piernas + espalda', sub:'Piernas fuerte, espalda liviana', b:[{h:'Fuerza', it:[['Prensa de piernas','4 × 10'],['Hip thrust en máquina','4 × 10'],['Curl femoral sentada','3 × 10'],['Remo sentada en máquina, liviano','3 × 12'],['Jalón al pecho, liviano','3 × 12']]}]},
+  jog: {t:'Trote suave', sub:'O caminata larga', b:[{h:'Elige una', it:[['Trote suave con peto de alto impacto','20 min'],['o caminata','45 min']]}]},
+  hyrox3: {t:'Hyrox', sub:'Sin pecho ni trineo', b:[{h:'Sesión', it:[['Carrera de 1 km a ritmo moderado','× 4, pausa 2 min'],['Remo','4 × 500 m'],['Ski erg, suave','3 × 250 m'],['Wall balls livianas','3 × 15'],['Estocadas caminando','3 × 20 pasos']]},{h:'Todavía no', it:[['Trineo y burpees','desde la semana 8']]}]},
+  cf3: {t:'CrossFit · sin pecho', sub:'Hombros livianos', b:[{h:'Sí', it:[['Cargas normales de piernas','con barra'],['Press sobre la cabeza','liviano'],['Remo, ski, trote','normal']]},{h:'Todavía no', it:[['Flexiones, banca, fondos','desde la semana 8'],['Burpees y kipping','desde la semana 8']]}]},
+  arms2: {t:'Brazos y hombros · moderado', sub:'Sin pecho', b:[{h:'Fuerza · ~65 %', it:[['Remo sentada en máquina','3 × 10'],['Jalón al pecho','3 × 10'],['Press militar con mancuernas livianas','3 × 12'],['Elevaciones laterales','3 × 12'],['Curl de bíceps','3 × 10'],['Tríceps en polea hacia abajo','3 × 10']]}, BAND]},
+  legsBack2: {t:'Piernas + espalda', sub:'Moderado-fuerte', b:[{h:'Fuerza', it:[['Sentadilla con barra','4 × 8 · ~70 %'],['Hip thrust','4 × 10'],['Peso muerto rumano','3 × 10'],['Remo sentada','3 × 10'],['Jalón al pecho','3 × 10']]}, BAND]},
+  hyrox4: {t:'Hyrox', sub:'Casi completo', b:[{h:'Sesión', it:[['Carrera de 1 km','× 4'],['Remo y ski','normal'],['Trineo','liviano'],['Wall balls','normal'],['Burpees sin flexión (pasos atrás)','3 × 8']]}]},
+  cf4: {t:'CrossFit · pecho suave', sub:'Vuelve el pecho', b:[{h:'Sí', it:[['Flexiones inclinadas en banco','3 × 8'],['Press de banca con mancuernas','3 × 10 · ~50 %'],['Burpees sin flexión','escalados'],['Saltos bajos al cajón','escalados']]},{h:'Todavía no', it:[['Fondos, kipping y muscle-ups','desde la semana 10–12']]}]},
+  arms3: {t:'Brazos + pecho suave', sub:'~50–65 %', b:[{h:'Fuerza', it:[['Press de banca con mancuernas','3 × 10 · ~50 %'],['Flexiones inclinadas','3 × 8'],['Remo sentada','3 × 10'],['Press militar con mancuernas','3 × 10'],['Curl de bíceps','3 × 10'],['Tríceps en polea','3 × 10']]}, BAND]},
+  hyroxN: {t:'Hyrox', sub:'Sesión normal', b:[{h:'Hoy', it:[['Sesión completa','con tus cargas']]}]},
+  cfN: {t:'CrossFit', sub:'Clase completa', b:[{h:'Hoy', it:[['Clase completa','sube el pecho de a poco']]}]},
+  armsN: {t:'Pesas · Brazos', sub:'Rutina normal', b:[{h:'Hoy', it:[['Tu rutina de brazos','normal']]}, BAND]},
+  armsBackN: {t:'Pesas · Brazos / Espalda', sub:'Rutina normal', b:[{h:'Hoy', it:[['Tu rutina de brazos y espalda','normal']]}, BAND]},
+  opt: {t:'Opcional', sub:'Entreno libre o descanso', b:[{h:'Si entrenas', it:[['Cardio suave o movilidad','30–45 min']]}]}
+};
+var SAFE = 'Detén ese ejercicio si sientes dolor (no cansancio), hinchazón o calor nuevo en alguna zona, o mareo. Usa peto deportivo firme y levántate lento de las máquinas.';
+var WEEKS = {
+  1:{focus:'Caminar y descansar', yes:['Caminatas cortas varias veces al día','Mover tobillos y piernas'], no:['Pesas o gym','Levantar cosas pesadas','Brazos por sobre los hombros','Subir mucho las pulsaciones'], days:[E.w1,E.w1,E.w1,E.w1,E.w1,E.w1,E.w1]},
+  2:{focus:'Caminar más', yes:['Caminatas de 30–40 min','Glúteo medio con banda','Puente de glúteo sin peso'], no:['Gym y pesas','Trotar o saltar','Brazos y abdominales','Brazos por sobre los hombros'], days:[walk(25), walk(30, true), walk(35), E.travel, walk(35, false, '35 min, después del almuerzo'), walk(40, true), E.travel]},
+  3:{focus:'Vuelve el gym: piernas livianas', yes:['Máquinas de piernas, sentada o de pie','Bici estática suave','Caminatas largas'], no:['Ejercicios boca abajo','Barra sobre los hombros o mancuernas en las manos','Trotar, saltar o remo','Brazos, pecho y abdominales'], days:[E.legsA1, E.bike, E.legsB1, E.feriado, E.legsA1, walk(60, false, '45–60 min'), E.rest]},
+  4:{focus:'Piernas moderado', yes:['Cargas de ~65–70 %','Intervalos suaves en bici o caminata inclinada'], no:['Barra sobre los hombros','Trotar y saltar','Brazos y pecho'], days:[E.intervals, E.legsA2, walk(40, true), E.legsB2, E.legsA2, E.long45, E.rest]},
+  5:{focus:'Vuelve CrossFit desde el jueves', yes:['Piernas a ~80 %','Hyrox y CrossFit adaptados: piernas y bici'], no:['Brazos y pecho','Trotar y saltar'], days:[E.hyroxA1, E.legsA3, walk(40, true), E.cf1, E.legsB3, E.long45, E.rest]},
+  6:{focus:'Vuelven la espalda y el trote', yes:['Barra liviana en piernas','Remo y jalón livianos','Trote suave con peto de alto impacto'], no:['Pecho','Brazos por sobre la cabeza','Burpees y kipping'], days:[E.hyroxA2, E.cf2, E.arms1, E.cf2, E.legsBack, E.jog, E.rest]},
+  7:{focus:'Hombros livianos', yes:['Press sobre la cabeza liviano','Wall balls livianas','Hyrox sin trineo'], no:['Flexiones, banca y fondos','Burpees y kipping'], days:[E.hyrox3, E.cf3, E.arms2, E.cf3, E.legsBack2, E.opt, E.rest]},
+  8:{focus:'Vuelve el pecho, suave', yes:['Flexiones inclinadas','Banca con mancuernas a ~50 %','Saltos bajos'], no:['Fondos','Kipping y muscle-ups'], days:[E.hyrox4, E.cf4, E.arms3, E.cf4, E.legsBack2, E.opt, E.rest]},
+  9:{focus:'Rutina normal', yes:['CrossFit y Hyrox completos','Sube el pecho ~10 % por semana'], no:['Kipping, muscle-ups y fondos en anillas: desde la semana 10–12'], days:[E.hyroxN, E.cfN, E.armsN, E.cfN, E.armsBackN, E.opt, E.rest]}
+};
+function weekPlan(w){
+  if (w <= 9) return WEEKS[w];
+  var p = WEEKS[9];
+  return {focus:'Rutina normal', yes:p.yes, no: w >= 12 ? [] : p.no, days:p.days};
+}
+
+/* ================= Cara (rutina facial) ================= */
+var P = {
+  svr:{cat:'Limpiador', name:'SVR Topialyse'},
+  balm:{cat:'Desmaquillante', name:'Clinique Take The Day Off'},
+  glow:{cat:'Sérum exfoliante', name:'Clinique Moisture Surge Active Glow', tag:'acid', tagText:'Ácido láctico'},
+  vitc:{cat:'Sérum antioxidante', name:'Timeless 10% Vitamin C + E Ferulic', tag:'acid', tagText:'Vitamina C'},
+  patches:{cat:'Parches de ojos', name:'Medicube PDRN Pink Caffeine Eye Patch'},
+  eye:{cat:'Contorno de ojos', name:'Cellexia Eye Lifting Serum'},
+  lip:{cat:'Labios · opcional', name:'Cellexia Lip Plumping Formula'},
+  cream:{cat:'Crema', name:'Medicube PDRN Pink Collagen Capsule Cream'},
+  cer:{cat:'Crema de noche', name:'Illiyoon Ceramide Ato Concentrate Cream'},
+  isdin:{cat:'Protector 1', name:'ISDIN Eryfotona AK-NMSC'},
+  lrp:{cat:'Protector 2 · con color', name:'La Roche-Posay Anthelios UVAir'},
+  retinal:{cat:'Retinoide', name:'Celimax Vita-A Retinal Shot', tag:'t-retinal', tagText:'Retinal'},
+  retinal2:{cat:'Retinoide', name:'Medicube Vita A Retinal Volume Booster', tag:'t-retinal', tagText:'Retinal'},
+  shot:{cat:'Ampolla con espículas', name:'Medicube PDRN Pink Collagen Exosome Shot', tag:'t-shot', tagText:'Espículas'},
+  peptide:{cat:'Sérum calmante', name:'Medicube PDRN Pink Peptide Serum'},
+  caracol:{cat:'Sérum hidratante', name:'Caracol The Gentle Serum'},
+  cerave:{cat:'Sérum reparador', name:'CeraVe Sérum Hidratante con Ácido Hialurónico'},
+  mask:{cat:'Mascarilla de noche', name:'Medicube Collagen Night Wrapping Mask', tag:'t-mask', tagText:'Peel-off'}
+};
+var ITEMS = [
+  {k:'celimax', short:'Celimax', name:'Celimax Vita-A Retinal Shot', what:'Retinal · lunes y sábado. Cuando se acabe, toca "Se acabó" y entra el Medicube.'},
+  {k:'medicube', short:'Medicube Retinal', name:'Medicube Vita A Retinal Volume Booster', what:'Reemplaza al Celimax cuando se acabe. Parte suave (semana de uso 1–2).'},
+  {k:'shot', short:'PDRN Shot', name:'Medicube PDRN Exosome Shot', what:'Espículas · noche del jueves. No se recompra: cuando se acabe, toca "Se acabó".'},
+  {k:'cellexia', short:'Cellexia', name:'Cellexia ojos y labios', what:'Eye Lifting Serum mañana y noche · Lip Plumping de día'},
+  {k:'parches', short:'Parches', name:'Parches Medicube PDRN Caffeine', what:'Mañanas de martes, jueves y sábado'},
+  {k:'ceramidas', short:'Illiyoon', name:'Crema Illiyoon Ceramide Ato', what:'Crema de todas las noches'},
+  {k:'timeless', short:'Vitamina C Timeless', name:'Vitamina C Timeless 10% + E Ferulic', what:'Mañanas, salvo el miércoles (Clinique) y el jueves (noche de shot)'},
+  {k:'cerave', short:'Sérum CeraVe', name:'CeraVe Sérum Hidratante con Ácido Hialurónico', what:'Después del shot y en las noches de mascarilla'},
+  {k:'peptide', short:'Sérum PDRN Peptide', name:'Medicube PDRN Pink Peptide Serum', what:'Noches de descanso, cuando se acabe el Caracol'},
+  {k:'bruma', short:'Bruma Eucerin', name:'Bruma Eucerin Hyaluron Mist', what:'De día, cuando sientas la piel seca y antes de reaplicar el protector'}
+];
+var ENDS = [{k:'caracol', short:'Caracol', name:'Caracol The Gentle Serum', what:'Noches de descanso. Cuando se acabe, toca "Se acabó".', gone:'Se acabó: en su lugar va el sérum PDRN Peptide.'}];
+var HAVES = ITEMS.map(function(it){ return it.k; });
+var GONES = HAVES.concat(ENDS.map(function(it){ return it.k; }));
+var TYPES = {retinal:{chip:'Retinal', badge:'Noche de retinal'}, shot:{chip:'Shot', badge:'Noche de PDRN Shot'}, rest:{chip:'Desc.', badge:'Noche de descanso'}, mask:{chip:'Másc.', badge:'Descanso con mascarilla'}};
+var PLAN = [
+  {am:{peel:true}, pm:{type:'retinal', serum:'caracol'}},
+  {am:{patches:true}, pm:{type:'rest', serum:'caracol'}},
+  {am:{serum:'glow'}, pm:{type:'mask', serum:'peptide'}},
+  {am:{peel:true, patches:true}, pm:{type:'shot'}},
+  {am:{}, pm:{type:'rest', serum:'caracol'}},
+  {am:{patches:true}, pm:{type:'retinal', laterOnly:true, serum:'caracol'}},
+  {am:{}, pm:{type:'mask', serum:'peptide'}}
+];
+var TRAVEL = ['2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
+
+/* Estado guardado: parte con lo que ya tenías marcado */
+var cs = {phase:'normal', vphase:'normal', pausa:false,
+  have:{bruma:true, celimax:true, cellexia:true, ceramidas:true, cerave:true, medicube:false, parches:true, peptide:true, shot:true, timeless:true},
+  gone:{}};
+GONES.forEach(function(k){ cs.gone[k] = false; });
+(function(){
+  var s = lsJSON('mr-cara-state', null);
+  if (!s || typeof s !== 'object') return;
+  if (s.phase === 'inicio' || s.phase === 'normal') cs.phase = s.phase;
+  if (s.vphase === 'inicio' || s.vphase === 'normal') cs.vphase = s.vphase;
+  if (typeof s.pausa === 'boolean') cs.pausa = s.pausa;
+  HAVES.forEach(function(k){ if (s.have && typeof s.have[k] === 'boolean') cs.have[k] = s.have[k]; });
+  GONES.forEach(function(k){ if (s.gone && typeof s.gone[k] === 'boolean') cs.gone[k] = s.gone[k]; });
+})();
+function saveCara(){ lsSet('mr-cara-state', JSON.stringify(cs)); }
+
+/* La semana 1 es rutina básica; la semana 2 el retinal parte suave */
+function autoPause(){ return selW === 1; }
+function pausa(){ return cs.pausa || autoPause(); }
+function phase(){ return selW === 2 ? 'inicio' : cs.phase; }
+function selISO(){ return iso(dateOf(selW, selD)); }
+function isTravel(){ return TRAVEL.indexOf(selISO()) >= 0; }
+function retinalProduct(){ return cs.have.celimax ? P.retinal : (cs.have.medicube ? P.retinal2 : null); }
+function nightTypeFor(i, travelCheck){
+  var pm = PLAN[i].pm;
+  if (pausa()) return 'rest';
+  if (pm.type === 'shot') {
+    if (!cs.have.shot) return 'rest';
+    if (travelCheck && TRAVEL.indexOf(iso(dateOf(selW, i))) >= 0) return 'rest';
+  }
+  if (pm.type === 'retinal') {
+    if (!retinalProduct()) return 'rest';
+    if (pm.laterOnly && phase() === 'inicio') return 'rest';
+  }
+  return pm.type;
+}
+function glowDay(i){ if (pausa()) return false; return PLAN[i].am.serum === 'glow' || (i === 0 && !cs.have.celimax && !cs.have.timeless); }
+function vitcDay(i){
+  if (pausa() || !cs.have.timeless || glowDay(i)) return false;
+  if (i === 3 && cs.have.shot && nightTypeFor(3, true) === 'shot') return false;
+  if (cs.vphase === 'inicio') return i === 1 || i === 4 || i === 6;
+  return true;
+}
+function step(base, extra){ var o = {}, k; for (k in base) o[k] = base[k]; for (k in extra) o[k] = extra[k]; return o; }
+function nightCream(){ return cs.have.ceramidas ? P.cer : P.cream; }
+function restSerum(){ if (!cs.gone.caracol) return P.caracol; if (cs.have.peptide) return P.peptide; if (cs.have.cerave) return P.cerave; return P.caracol; }
+function calmSerum(){ return cs.have.cerave ? P.cerave : restSerum(); }
+
+function amSteps(i){
+  var d = PLAN[i].am, s = [];
+  var prevNight = (i === 0 && selW === 2) ? 'rest' : nightTypeFor((i + 6) % 7, true);
+  if (d.peel && !pausa() && prevNight === 'mask') s.push({cat:'Primero', name:'Retira la mascarilla de anoche', how:'Despega desde los bordes y enjuaga con agua tibia.', plain:true});
+  else s.push(step(P.svr, {name:'SVR Topialyse o Nivea Rose Care', how:'O solo agua tibia si amaneces muy seca.'}));
+  if (d.patches && cs.have.parches && !isTravel()) s.push(step(P.patches, {how:'15 a 20 minutos. Al sacarlos, da toquecitos con la esencia que queda.'}));
+  if (glowDay(i)) s.push(step(P.glow, {how:'Solo los miércoles; ese día no va vitamina C. Capa generosa en cara, cuello y escote, y protector también en el escote.'}));
+  else if (vitcDay(i)) s.push(step(P.vitc, {how:'4 o 5 gotas en cara y cuello.'}));
+  else s.push(step(restSerum(), {how:'2 o 3 gotas en toda la cara.'}));
+  if (cs.have.cellexia) s.push(step(P.eye, {how:'Toquecitos suaves en el contorno.'}));
+  s.push(step(P.cream, {how:'Capa fina en toda la cara, incluido el contorno de ojos.'}));
+  s.push(step(P.isdin, {how:'Primera capa, en cantidad generosa.'}));
+  s.push(step(P.lrp, {how:'Encima, después de 1 minuto. No en el contorno de ojos: ahí basta el ISDIN.'}));
+  if (cs.have.cellexia) s.push(step(P.lip, {how:'Cuando quieras durante el día.'}));
+  return s;
+}
+function pmSteps(type, d){
+  var cream = nightCream();
+  var s = [step(P.balm, {how:'En la cara seca: masajea y enjuaga. Saca maquillaje y los dos protectores.'})];
+  var strong = (type === 'retinal' || type === 'shot');
+  s.push(strong ? step(P.svr, {how:'Esta noche solo SVR, es el más suave.'}) : step(P.svr, {name:'SVR Topialyse o Nivea Rose Care', how:'El que prefieras.'}));
+  if (type === 'retinal') {
+    s.push({cat:'Pausa', name:'Seca bien la cara', how:'Espera unos 5 minutos: sobre piel húmeda el retinal irrita más.', plain:true});
+    if (phase() === 'inicio') s.push(step(cream, {cat:'Crema · sándwich', how:'Capa fina antes del retinal para partir suave.'}));
+    s.push(step(retinalProduct() || P.retinal, {how:'Una arveja para toda la cara. Lejos de ojos, labios y aletas de la nariz.'}));
+    if (cs.have.cellexia) s.push(step(P.eye, {how:'Solo en el contorno, sin tocar la zona del retinal.'}));
+    s.push(step(cream, {how: phase() === 'inicio' ? 'Segunda capa del sándwich.' : 'Capa normal para cerrar.'}));
+  } else if (type === 'shot') {
+    s.push(step(P.shot, {how:'En toda la cara, lejos de ojos y labios. Masajea suave; un leve picor es normal.'}));
+    s.push(step(calmSerum(), {how:'Calma y repara después del shot.'}));
+    if (cs.have.cellexia) s.push(step(P.eye, {how:'Toquecitos suaves en el contorno.'}));
+    s.push(step(cream, {how:'Capa normal para cerrar.'}));
+  } else {
+    var ser = d.serum === 'peptide' ? calmSerum() : restSerum();
+    s.push(step(ser, {how: d.serum === 'peptide' ? 'Repara mientras duermes.' : 'Hidratación suave.'}));
+    if (cs.have.cellexia) s.push(step(P.eye, {how:'Toquecitos suaves en el contorno.'}));
+    s.push(step(cream, {how: type === 'mask' ? 'Capa normal, antes de la mascarilla.' : 'Capa normal para cerrar.'}));
+    if (type === 'mask') s.push(step(P.mask, {how:'Último paso. Capa pareja sin ojos, cejas, labios ni nacimiento del pelo. Deja secar 15 minutos antes de acostarte.'}));
+  }
+  return s;
+}
+function caraAlert(i, type){
+  if (autoPause() && !cs.pausa) return 'Semana 1: solo rutina básica. Sin retinal, PDRN Shot, vitamina C, Clinique Active Glow ni mascarilla.';
+  if (cs.pausa) return 'Modo pausa: solo rutina básica. Sin retinal, PDRN Shot, vitamina C, Clinique Active Glow ni mascarilla.';
+  var pm = PLAN[i].pm, msg;
+  if (pm.type === 'shot' && cs.have.shot && isTravel()) msg = 'Día de viaje: el shot queda para el próximo jueves. Esta noche, descanso.';
+  else if (pm.type === 'shot' && !cs.have.shot) msg = cs.gone.shot ? 'El PDRN Shot se acabó y no se recompra: el jueves queda como noche de descanso.' : 'El PDRN Shot no está marcado como recibido: esta noche es de descanso.';
+  else if (pm.type === 'retinal' && !retinalProduct()) msg = 'No tienes retinal marcado: esta noche es de descanso hasta que llegue el Medicube.';
+  else if (pm.laterOnly && phase() === 'inicio') msg = selW === 2 ? 'Semana 2: el retinal vuelve suave, solo el lunes y en sándwich. El sábado es descanso.' : 'Semanas 1 y 2 del retinal: el sábado todavía es descanso.';
+  else if (type === 'retinal') msg = 'Esta noche va el retinal: hoy no uses Clinique Active Glow ni PDRN Shot. Limpia solo con SVR.';
+  else if (type === 'shot') msg = 'Esta noche va el PDRN Shot: hoy no uses retinal ni Clinique Active Glow. Limpia solo con SVR.';
+  else if (type === 'mask') msg = 'Noche de descanso con mascarilla: solo hidratar y reparar, nada fuerte.';
+  else msg = 'Noche de descanso: solo hidratar y reparar, nada fuerte.';
+  if (glowDay(i)) msg = 'Esta mañana va el Clinique Active Glow, sin vitamina C. ' + msg;
+  if (isTravel()) msg += ' De viaje: lleva limpiador, crema, los dos protectores y el sérum; los parches pueden quedarse en casa.';
+  return msg;
+}
+function amSub(i){
+  var d = PLAN[i].am, parts = [];
+  if (pausa()) parts.push('rutina básica');
+  if (d.patches && cs.have.parches && !isTravel()) parts.push('con parches');
+  if (glowDay(i)) parts.push('con Clinique Active Glow');
+  else if (vitcDay(i)) parts.push('con vitamina C');
+  if (!parts.length) return 'Rutina base';
+  var t = parts.join(', ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+var CARA_RULES = [
+  'Retinal, PDRN Shot y Clinique Active Glow <strong>nunca el mismo día</strong>, y siempre hay una noche de descanso entre retinal y shot.',
+  'Nunca dos activos nuevos a la vez.',
+  'Retinal y PDRN Shot: lejos de ojos, labios y aletas de la nariz.',
+  'Noches de retinal y de shot: limpia solo con SVR.',
+  'Protector todos los días: ISDIN primero, La Roche-Posay encima, y reaplicar.',
+  'Producto nuevo: pruébalo detrás de la oreja 1 o 2 días antes de usarlo en la cara.',
+  'Si arde, pica mucho o se pela: suspende retinal, shot, vitamina C y Clinique Active Glow, y haz solo noches de descanso hasta que se calme.'
+];
+var CARA_NOTES = [
+  '<strong>Semanas:</strong> la semana 1 es rutina básica; en la semana 2 el retinal vuelve suave (solo el lunes, en sándwich); desde la semana 3, normal.',
+  '<strong>Modo pausa:</strong> deja solo la rutina básica. Actívalo los días que lo necesites; al apagarlo, si fue una pausa larga, pon el retinal en "1–2".',
+  '<strong>Clinique Active Glow:</strong> solo los miércoles en la mañana. No le sumes días: con el retinal y la vitamina C diaria, el ácido láctico irritaría tu piel seca.',
+  '<strong>Vitamina C Timeless 10%:</strong> abierta el 14 de noviembre, dura unos 3 meses (hasta mediados de febrero). Guárdala en el refrigerador; si se pone café oscuro, se oxidó. La de 20% se abre cuando se acabe; si pica, día por medio.',
+  '<strong>Cellexia:</strong> el sérum de ojos va mañana y noche; el Lip Plumping, de día. El segundo frasco de ojos, de reserva sin abrir.',
+  '<strong>Sérum PDRN Peptide:</strong> entra en las noches de descanso cuando se acabe el Caracol. El CeraVe va después del shot y en las noches de mascarilla.',
+  '<strong>Crema PDRN Capsule:</strong> crema de día, y de noche si se acaba la Illiyoon.',
+  '<strong>Retinal Medicube:</strong> reemplaza al Celimax cuando se acabe; cuando llegue, toca "Llegó".',
+  '<strong>Usar y no recomprar:</strong> PDRN Exosome Shot y Cellexia.',
+  '<strong>Después de un mes con 2 noches de retinal:</strong> si la piel está tranquila, se puede subir a 3.'
+];
+
+/* ================= Render ================= */
+var view = 'hoy', foodTab = 'menu';
+
+function renderTop(){
+  var a = dateOf(selW, 0), b = dateOf(selW, 6);
+  var label = selW >= 9 ? 'Semana ' + selW : 'Semana ' + selW;
+  document.getElementById('wk-title').innerHTML = esc(label) + (selW === TODAY.w ? ' <em>· esta</em>' : '');
+  document.getElementById('wk-dates').textContent = a.getDate() + ' ' + MES[a.getMonth()] + ' – ' + b.getDate() + ' ' + MES[b.getMonth()] + ' · ' + weekPlan(selW).focus;
+  document.getElementById('wk-prev').disabled = selW <= 1;
+  document.getElementById('wk-next').disabled = selW >= MAXW;
+  document.getElementById('wk-today').hidden = (selW === TODAY.w && selD === TODAY.i);
+  var html = '';
+  for (var i = 0; i < 7; i++) {
+    var d = dateOf(selW, i), isT = (selW === TODAY.w && i === TODAY.i);
+    html += '<button type="button" class="day' + (isT ? ' is-today' : '') + '" data-i="' + i + '" aria-pressed="' + (i === selD) + '" aria-label="' + DAYS[i] + ' ' + d.getDate() + (isT ? ' (hoy)' : '') + '"><span class="d1">' + ABBR[i] + '</span><span class="d2">' + d.getDate() + '</span></button>';
+  }
+  document.getElementById('days').innerHTML = html;
+}
+
+function foodSummary(fd){
+  var m = dayMeals(fd);
+  if (m) {
+    var al = m.filter(function(x){ return /Almuerzo/.test(x.n); })[0], ce = m.filter(function(x){ return /Cena/.test(x.n); })[0];
+    return {t:'Menú del día', l:[al ? 'Almuerzo: ' + al.it.slice(0, 2).map(function(x){ return x[0].replace(/ \(.*\)/, ''); }).join(' + ') : '', ce ? 'Cena: ' + ce.it[0][0].replace(/ \(.*\)/, '') : ''].filter(Boolean)};
+  }
+  if (fd.k === 'finde') return {t: fd.prep ? 'Finde flexible + meal prep' : 'Finde flexible', l:['Proteína en al menos 2 comidas']};
+  if (fd.k === 'viaje') return {t:fd.t, l:['Watita y reglas del plato']};
+  if (fd.k === 'fiesta') return {t:fd.t, l:['Disfruta con las reglas del plato']};
+  return {t:fd.t, l:['Reglas del plato']};
+}
+function renderHoy(){
+  var fd = foodDay(selW, selD), fs = foodSummary(fd);
+  var ex = weekPlan(selW).days[selD];
+  var t = nightTypeFor(selD, true);
+  var d = dateOf(selW, selD);
+  var isT = (selW === TODAY.w && selD === TODAY.i);
+  var html = '<p class="kicker">' + (isT ? 'Hoy · ' : '') + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + '</p>';
+  html += '<h2>' + esc(weekPlan(selW).focus) + '</h2><p class="lead">Semana ' + selW + '. Toca una tarjeta para ver el detalle.</p>';
+  html += '<button type="button" class="hcard c-ej" data-go="ejercicio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></span><span><span class="hc-k">Ejercicio</span><span class="hc-t" style="display:block">' + esc(ex.t) + '</span><span class="hc-l"><span>' + esc(ex.sub) + '</span></span></span></button>';
+  html += '<button type="button" class="hcard c-food" data-go="comidas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3.5 4-3.5 8h3.5"/></svg></span><span><span class="hc-k">Comidas</span><span class="hc-t" style="display:block">' + esc(fs.t) + '</span><span class="hc-l">' + fs.l.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span></span></button>';
+  html += '<button type="button" class="hcard c-face" data-go="cara"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.4 0 7 3.4 7 8 0 5-3.3 10-7 10s-7-5-7-10c0-4.6 2.6-8 7-8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/></svg></span><span><span class="hc-k">Cara</span><span class="hc-t" style="display:block">' + esc(TYPES[t].badge) + '</span><span class="hc-l"><span>En la mañana: ' + esc(amSub(selD).toLowerCase()) + '</span></span></span></button>';
+  document.getElementById('v-hoy').innerHTML = html;
+}
+
+function mealCard(m){
+  return '<div class="card' + (m.iron ? ' iron' : '') + '"><div class="card-h">' + esc(m.n) + (m.iron ? '<span class="pill">hierro</span>' : '') + '</div>' + rows(m.it) + '</div>';
+}
+function reglasCard(title){
+  return '<div class="card"><div class="card-h">' + esc(title || 'Reglas del plato') + '</div><ul class="bul">' + REGLAS.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>';
+}
+function renderMenu(){
+  var fd = foodDay(selW, selD), html = '';
+  var d = dateOf(selW, selD);
+  html += '<p class="kicker">' + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + '</p>';
+  var m = dayMeals(fd);
+  if (m) {
+    html += '<h2>' + (fd.k === 'menu' ? 'Menú del día' : 'Menú simple') + '</h2><p class="lead">Almuerzo armado en 2 minutos; la cena se cocina en 10–15.</p>';
+    if (selW === 3 && selD === 0) html += '<div class="note green">Si llegaste cansada el domingo, compra hoy y cocina el arroz, la carne molida y el pavo para 3 días.</div>';
+    if (fd.extra) html += '<div class="note purple">' + esc(fd.extra) + '</div>';
+    if (fd.note) html += '<div class="note purple">' + esc(fd.note) + '</div>';
+    html += m.map(mealCard).join('');
+  } else if (fd.k === 'finde') {
+    html += '<h2>' + (fd.prep ? 'Domingo' : 'Sábado') + ' flexible</h2><p class="lead">Mantén la proteína como prioridad en al menos 2 comidas.</p>';
+    html += '<div class="card"><div class="card-h">Estructura sugerida</div>' + rows([['Desayuno','igual que la semana, o más relajado'],['Almuerzo','vacuno, pescado o mariscos + carbo + verdura + palta'],['Comida libre (1 al día)','lo que se te antoje'],['Vino','2 copas (~150 ml c/u), con comida']]) + '</div>';
+    html += '<div class="note iron">Buen día para un plato con mucho hierro: asado de vacuno magro o choritos al vapor con limón.</div>';
+    if (fd.prep) html += '<div class="card"><div class="card-h">Meal prep del domingo · 1 hora</div><ul class="bul">' + PREP.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
+  } else if (fd.k === 'viaje') {
+    html += '<h2>' + esc(fd.t) + '</h2><p class="lead">' + esc(fd.sub || '') + '</p>';
+    html += '<div class="card"><div class="card-h">Watita</div>' + rows(WATITA) + '</div>';
+    html += '<div class="note green">Si no alcanzas a armarla: en el camino elige sándwich de pavo o pollo, huevos duros, fruta y yogurt. Evita las frituras.</div>';
+    if (selW === 2 && selD === 3) html += '<div class="note purple">Nochebuena: sirve primero proteína y ensaladas; vino máximo 2 copas, con comida. Al otro día vuelves a las reglas del plato.</div>';
+    if (selW === 2 && selD === 6) html += '<div class="note purple">Si llegas con energía, haz la compra de la semana 3 y el meal prep. Si no, compra el lunes y cocina para 3 días.</div>';
+    html += reglasCard('Si comes fuera');
+  } else if (fd.k === 'fiesta') {
+    html += '<h2>' + esc(fd.t) + '</h2><p class="lead">' + esc(fd.sub || '') + '</p>';
+    html += '<div class="note purple">Disfruta: sirve primero la proteína y las ensaladas, después lo demás. Vino máximo 2 copas, con comida. Mañana vuelves a la pauta.</div>';
+    html += reglasCard();
+  } else {
+    html += '<h2>' + esc(fd.t) + '</h2><p class="lead">' + esc(fd.sub || '') + '</p>' + reglasCard();
+    html += '<div class="note green">Desayuno y colaciones: si tienes tu whey o un yogurt protein, úsalos igual que en casa.</div>';
+  }
+  return html;
+}
+function renderShop(){
+  var s = shopFor(selW);
+  if (!s) return '<h2>Compras</h2><p class="lead">Esta semana no hay compra: comes fuera de casa. Mira la semana 2.</p>';
+  var key = 'mr-compras-w' + selW, checks = lsJSON(key, {});
+  var html = '<h2>Compras · semana ' + selW + '</h2><div class="note">' + esc(s.note) + '</div>';
+  var total = 0, done = 0;
+  html += '<div class="shop-bar"><span id="shop-count"></span><button class="btn" id="shop-reset" type="button">Desmarcar todo</button></div>';
+  html += s.list.map(function(cat){
+    return '<div class="shop-cat"><div class="shop-title">' + esc(cat.cat) + '</div><ul class="shop-list">' + cat.items.map(function(it){
+      var id = cat.cat + '|' + it[0]; total++; if (checks[id]) done++;
+      return '<li><label><input type="checkbox" class="shop-check" data-id="' + esc(id) + '"' + (checks[id] ? ' checked' : '') + '><span class="shop-name">' + esc(it[0]) + '</span><span class="shop-qty">' + esc(it[1]) + '</span></label></li>';
+    }).join('') + '</ul></div>';
+  }).join('');
+  return html.replace('<span id="shop-count"></span>', '<span id="shop-count">' + done + ' de ' + total + ' listos</span>');
+}
+function renderTips(){
+  return '<h2>Claves de la pauta</h2><p class="lead">Hierro, minerales y antiinflamatoria.</p>' + TIPS.map(function(t){
+    return '<div class="card tip"><span class="tip-ic" aria-hidden="true">' + t[0] + '</span><div><div class="tip-t">' + esc(t[1]) + '</div><div class="tip-d">' + esc(t[2]) + '</div></div></div>';
+  }).join('');
+}
+function renderComidas(){
+  document.querySelectorAll('#food-seg button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-f') === foodTab); });
+  var body = document.getElementById('food-body');
+  body.innerHTML = foodTab === 'compras' ? renderShop() : (foodTab === 'claves' ? renderTips() : renderMenu());
+}
+
+function exKey(){ return 'mr-ej-' + selISO(); }
+function renderEj(){
+  var p = weekPlan(selW), s = p.days[selD], done = lsJSON(exKey(), {});
+  var d = dateOf(selW, selD);
+  var html = '<p class="kicker">' + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + ' · Semana ' + selW + '</p>';
+  html += '<h2>' + esc(s.t) + '</h2><p class="lead">' + esc(s.sub) + '</p>';
+  if (s.b.length) {
+    html += '<div class="card">';
+    s.b.forEach(function(blk, bi){
+      html += '<div class="blk-h">' + esc(blk.h) + '</div><ul class="ex-list">';
+      blk.it.forEach(function(it, ii){
+        var k = bi + '|' + ii, on = !!done[k];
+        html += '<li><button type="button" class="ex" data-k="' + k + '" aria-pressed="' + on + '"><span class="chk" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="en">' + esc(it[0]) + '</span><span class="ed">' + esc(it[1]) + '</span></button></li>';
+      });
+      html += '</ul>';
+    });
+    html += '</div>';
+  }
+  if (s.note) html += '<div class="note teal">' + esc(s.note) + '</div>';
+  html += '<h2 class="sec-title">Foco de la semana · ' + esc(p.focus) + '</h2>';
+  html += '<div class="yesno"><div class="yn yes"><h4>Sí</h4><ul>' + p.yes.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+  if (p.no.length) html += '<div class="yn no"><h4>Todavía no</h4><ul>' + p.no.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+  html += '</div>';
+  if (selW <= 8) html += '<div class="note">' + esc(SAFE) + '</div>';
+  var wk = p.days.map(function(x, i){ return [ABBR[i] + ' ' + dateOf(selW, i).getDate(), x.t]; });
+  html += '<div class="card"><div class="card-h">La semana completa</div>' + rows(wk) + '</div>';
+  document.getElementById('v-ejercicio').innerHTML = html;
+}
+
+var caraDoneKey = function(){ return 'mr-cara-done-' + selISO(); };
+function renderSteps(listId, countId, moment, steps){
+  var done = lsJSON(caraDoneKey(), {}), html = '', n = 0;
+  steps.forEach(function(s, i){
+    var key = moment + '|' + i + '|' + s.name, on = !!done[key];
+    if (on) n++;
+    var tag = s.tag ? '<span class="tag ' + (s.tag === 'acid' ? 'tag-acid' : s.tag) + '">' + esc(s.tagText) + '</span>' : '<span></span>';
+    html += '<li><button type="button" class="step" data-key="' + esc(key) + '" aria-pressed="' + on + '"><span class="chk" aria-hidden="true">' + (on ? '✓' : (i + 1)) + '</span><span class="s-body"><span class="s-cat">' + esc(s.cat) + '</span><span class="s-name' + (s.plain ? ' plain' : '') + '">' + esc(s.name) + '</span><span class="s-how">' + esc(s.how || '') + '</span></span>' + tag + '</button></li>';
+  });
+  document.getElementById(listId).innerHTML = html;
+  document.getElementById(countId).textContent = n + ' de ' + steps.length;
+}
+var WEEK_NOTE = {inicio:'Retinal solo el lunes, en sándwich: capa fina de crema antes y después.', normal:'Retinal lunes y sábado, con la crema solo después.'};
+var VWEEK_NOTE = {inicio:'Martes, viernes y domingo en la mañana.', normal:'Todas las mañanas, salvo el miércoles (Clinique) y el jueves (noche de shot).'};
+function rowHtml(it){
+  var on = !!cs.have[it.k], off = !!cs.gone[it.k], extra = '';
+  if ((it.k === 'celimax' || (it.k === 'medicube' && !cs.have.celimax)) && on && !off) {
+    extra = '<div class="wk"><span class="wk-l">Semana de uso del retinal</span><div class="seg2" role="group"><button type="button" data-phase="inicio" aria-pressed="' + (cs.phase === 'inicio') + '">1–2</button><button type="button" data-phase="normal" aria-pressed="' + (cs.phase === 'normal') + '">3 en adelante</button></div><span class="wk-note">' + esc(WEEK_NOTE[cs.phase]) + '</span></div>';
+  }
+  if (it.k === 'timeless' && on && !off) {
+    extra = '<div class="wk"><span class="wk-l">Semana de uso</span><div class="seg2" role="group"><button type="button" data-vphase="inicio" aria-pressed="' + (cs.vphase === 'inicio') + '">1–2</button><button type="button" data-vphase="normal" aria-pressed="' + (cs.vphase === 'normal') + '">3 en adelante</button></div><span class="wk-note">' + esc(VWEEK_NOTE[cs.vphase]) + '</span></div>';
+  }
+  var btn = off ? '<button type="button" class="arr-btn" data-regain="' + it.k + '">Deshacer</button>'
+    : (on ? '<button type="button" class="arr-btn" data-finish="' + it.k + '">Se acabó</button>' : '<button type="button" class="arr-btn" data-have="' + it.k + '">Llegó</button>');
+  return '<li class="arr-row' + (off ? ' off' : (on ? ' on' : '')) + '"><div class="arr-txt"><span class="arr-name">' + esc(it.name) + '</span><span class="arr-what">' + esc(off ? 'Se acabó.' : it.what) + '</span>' + extra + '</div>' + btn + '</li>';
+}
+function endRowHtml(it){
+  var off = !!cs.gone[it.k];
+  return '<li class="arr-row' + (off ? ' off' : '') + '"><div class="arr-txt"><span class="arr-name">' + esc(it.name) + '</span><span class="arr-what">' + esc(off ? it.gone : it.what) + '</span></div><button type="button" class="arr-btn" data-gone="' + it.k + '">' + (off ? 'Deshacer' : 'Se acabó') + '</button></li>';
+}
+function renderProducts(){
+  var pend = [], got = [];
+  ITEMS.forEach(function(it){ if (cs.gone[it.k]) return; (cs.have[it.k] ? got : pend).push(it); });
+  var overItems = ITEMS.filter(function(it){ return cs.gone[it.k]; });
+  var using = ENDS.filter(function(it){ return !cs.gone[it.k]; }), over = ENDS.filter(function(it){ return cs.gone[it.k]; });
+  var html = '<h3 class="grp">Por llegar <span class="n">' + pend.length + '</span></h3>';
+  html += pend.length ? '<ul class="arr-list">' + pend.map(rowHtml).join('') + '</ul>' : '<p class="empty">Nada pendiente: todo llegó.</p>';
+  html += '<h3 class="grp">Ya en uso <span class="n">' + (got.length + using.length) + '</span></h3>';
+  html += (got.length + using.length) ? '<ul class="arr-list">' + got.map(rowHtml).join('') + using.map(endRowHtml).join('') + '</ul>' : '<p class="empty">Aún no marcas ninguno.</p>';
+  if (over.length + overItems.length) html += '<h3 class="grp">Se acabó <span class="n">' + (over.length + overItems.length) + '</span></h3><ul class="arr-list">' + overItems.map(rowHtml).join('') + over.map(endRowHtml).join('') + '</ul>';
+  document.getElementById('prods').innerHTML = html;
+}
+function renderCara(){
+  var t = nightTypeFor(selD, true);
+  var chips = '';
+  for (var i = 0; i < 7; i++) { var ti = nightTypeFor(i, true); chips += '<span class="wchip t-' + ti + (i === selD ? ' sel' : '') + '" title="' + DAYS[i] + '"><b>' + ABBR[i] + '</b>' + TYPES[ti].chip + '</span>'; }
+  var pend = ITEMS.filter(function(it){ return !cs.have[it.k] && !cs.gone[it.k] && it.k !== 'bruma'; }).map(function(it){ return it.short; });
+  var top = '<div class="cara-head"><h2 style="margin:0">' + DAYS[selD] + '</h2><span class="badge t-' + t + '">' + TYPES[t].badge + '</span></div>';
+  top += '<div class="week-chips">' + chips + '</div>';
+  top += '<div class="alert">' + esc(caraAlert(selD, t)) + '</div>';
+  top += '<div class="pause"><button type="button" id="pause-btn" class="pause-btn" aria-pressed="' + cs.pausa + '"><span class="sw" aria-hidden="true"></span>Modo pausa</button><span class="pause-note">' + (cs.pausa ? 'Activado: solo rutina básica todos los días. Apágalo cuando quieras retomar.' : 'Para los días en que necesites solo la rutina básica.') + (pend.length ? ' Por llegar: ' + esc(pend.join(', ')) + '.' : '') + '</span></div>';
+  document.getElementById('cara-top').innerHTML = top;
+  document.getElementById('am-sub').textContent = amSub(selD);
+  document.getElementById('pm-sub').textContent = TYPES[t].badge;
+  renderSteps('am', 'am-count', 'am', amSteps(selD));
+  renderSteps('pm', 'pm-count', 'pm', pmSteps(t, PLAN[selD].pm));
+  document.getElementById('am-foot').textContent = cs.have.bruma
+    ? 'Reaplica protector 2 o 3 veces al día: antes, rocía la bruma Eucerin a unos 15 cm, da toquecitos hasta que se absorba y después el protector.'
+    : 'Reaplica protector 2 o 3 veces durante el día.';
+  renderProducts();
+  document.getElementById('cara-rules').innerHTML = CARA_RULES.map(function(r){ return '<li>' + r + '</li>'; }).join('');
+  document.getElementById('cara-notes').innerHTML = CARA_NOTES.map(function(r){ return '<li>' + r + '</li>'; }).join('');
+}
+
+function render(){
+  renderTop();
+  ['hoy','comidas','ejercicio','cara'].forEach(function(v){ document.getElementById('v-' + v).classList.toggle('on', v === view); });
+  document.querySelectorAll('.tab').forEach(function(t){ if (t.getAttribute('data-v') === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  if (view === 'hoy') renderHoy();
+  else if (view === 'comidas') renderComidas();
+  else if (view === 'ejercicio') renderEj();
+  else renderCara();
+}
+
+/* ================= Eventos ================= */
+function go(v){ if (['hoy','comidas','ejercicio','cara'].indexOf(v) < 0) v = 'hoy'; view = v; try { history.replaceState(null, '', '#' + v); } catch(e){} render(); window.scrollTo(0, 0); }
+document.querySelector('.tabbar').addEventListener('click', function(e){ var t = e.target.closest('.tab'); if (t) go(t.getAttribute('data-v')); });
+document.getElementById('v-hoy').addEventListener('click', function(e){ var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
+document.getElementById('days').addEventListener('click', function(e){ var b = e.target.closest('.day'); if (!b) return; selD = +b.getAttribute('data-i'); render(); });
+document.getElementById('wk-prev').addEventListener('click', function(){ if (selW > 1) { selW--; render(); } });
+document.getElementById('wk-next').addEventListener('click', function(){ if (selW < MAXW) { selW++; render(); } });
+document.getElementById('wk-today').addEventListener('click', function(){ selW = TODAY.w; selD = TODAY.i; render(); });
+document.getElementById('food-seg').addEventListener('click', function(e){ var b = e.target.closest('button[data-f]'); if (!b) return; foodTab = b.getAttribute('data-f'); renderComidas(); });
+document.getElementById('food-body').addEventListener('change', function(e){
+  var t = e.target; if (!t.classList.contains('shop-check')) return;
+  var key = 'mr-compras-w' + selW, c = lsJSON(key, {});
+  if (t.checked) c[t.getAttribute('data-id')] = 1; else delete c[t.getAttribute('data-id')];
+  lsSet(key, JSON.stringify(c));
+  var all = document.querySelectorAll('.shop-check'), n = 0; all.forEach(function(x){ if (x.checked) n++; });
+  document.getElementById('shop-count').textContent = n + ' de ' + all.length + ' listos';
+});
+document.getElementById('food-body').addEventListener('click', function(e){
+  if (!e.target.closest('#shop-reset')) return;
+  lsSet('mr-compras-w' + selW, '{}'); renderComidas();
+});
+document.getElementById('v-ejercicio').addEventListener('click', function(e){
+  var b = e.target.closest('.ex'); if (!b) return;
+  var d = lsJSON(exKey(), {}), k = b.getAttribute('data-k');
+  if (d[k]) delete d[k]; else d[k] = 1;
+  lsSet(exKey(), JSON.stringify(d)); renderEj();
+});
+function onStep(e){
+  var b = e.target.closest('.step'); if (!b) return;
+  var d = lsJSON(caraDoneKey(), {}), k = b.getAttribute('data-key');
+  if (d[k]) delete d[k]; else d[k] = 1;
+  lsSet(caraDoneKey(), JSON.stringify(d)); renderCara();
+}
+document.getElementById('am').addEventListener('click', onStep);
+document.getElementById('pm').addEventListener('click', onStep);
+document.getElementById('cara-top').addEventListener('click', function(e){
+  if (!e.target.closest('#pause-btn')) return;
+  cs.pausa = !cs.pausa; saveCara(); renderCara();
+});
+document.getElementById('prods').addEventListener('click', function(e){
+  var b;
+  if ((b = e.target.closest('button[data-vphase]'))) { cs.vphase = b.getAttribute('data-vphase'); }
+  else if ((b = e.target.closest('button[data-phase]'))) { cs.phase = b.getAttribute('data-phase'); }
+  else if ((b = e.target.closest('button[data-gone]'))) { var g = b.getAttribute('data-gone'); cs.gone[g] = !cs.gone[g]; }
+  else if ((b = e.target.closest('button[data-finish]'))) { var f = b.getAttribute('data-finish'); cs.have[f] = false; cs.gone[f] = true; if (f === 'celimax') cs.phase = 'inicio'; }
+  else if ((b = e.target.closest('button[data-regain]'))) { var r = b.getAttribute('data-regain'); cs.gone[r] = false; cs.have[r] = true; }
+  else if ((b = e.target.closest('button[data-have]'))) {
+    var k = b.getAttribute('data-have'); cs.have[k] = !cs.have[k];
+    if (k === 'medicube' && cs.have.medicube && !cs.have.celimax) cs.phase = 'inicio';
+    if (k === 'timeless' && cs.have.timeless) cs.vphase = 'inicio';
+  } else return;
+  saveCara(); renderCara();
+});
+
+/* Al volver a abrir la app otro día, se mueve sola al día de hoy */
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState !== 'visible') return;
+  var t = todayPos();
+  if (t.w !== TODAY.w || t.i !== TODAY.i) { TODAY = t; selW = t.w; selD = t.i; render(); }
+});
+
+view = (location.hash || '#hoy').slice(1);
+if (['hoy','comidas','ejercicio','cara'].indexOf(view) < 0) view = 'hoy';
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+})();
 </script>
 </body>
 </html>

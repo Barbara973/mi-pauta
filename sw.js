@@ -1,5 +1,5 @@
 /* Guarda la app para abrirla sin conexión y la actualiza sola cuando hay versión nueva. */
-const CACHE = 'mi-pauta-v1';
+const CACHE = 'mis-rutinas-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
