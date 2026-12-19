@@ -95,6 +95,7 @@
   .c-ej .ic{background:var(--teal-bg);color:var(--teal);} .c-ej .hc-k{color:var(--teal);}
   .c-food .ic{background:rgba(200,169,110,0.12);color:var(--gold);} .c-food .hc-k{color:var(--gold);}
   .c-face .ic{background:var(--t-shot-bg);color:var(--pink);} .c-face .hc-k{color:var(--pink);}
+  .c-peto{cursor:default;} .c-peto .ic{background:var(--purple-bg);color:var(--purple);} .c-peto .hc-k{color:var(--purple);}
 
   /* Ejercicio */
   .yesno{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
@@ -700,6 +701,15 @@ var CARA_NOTES = [
   '<strong>Después de un mes con 2 noches de retinal:</strong> si la piel está tranquila, se puede subir a 3.'
 ];
 
+/* ================= Peto ================= */
+function petoFor(d){
+  var x = iso(d);
+  if (x >= '2026-12-15' && x <= '2026-12-28') return {t:'Peto todo el día', l:['Día y noche, hasta el lunes 28 de diciembre.','Desde el martes 29, solo para dormir.']};
+  if (x >= '2026-12-29' && x <= '2027-01-04') return {t:'Peto solo para dormir', l:['De día ya no es obligatorio, hasta el lunes 4 de enero.','Para entrenar, peto deportivo firme.']};
+  return null;
+}
+var PETO_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v5c0 2 1.5 3.5 3 4M17 4v5c0 2-1.5 3.5-3 4M5 13h14v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></svg>';
+
 /* ================= Render ================= */
 var view = 'hoy', foodTab = 'menu';
 
@@ -739,6 +749,8 @@ function renderHoy(){
   var isT = (selW === TODAY.w && selD === TODAY.i);
   var html = '<p class="kicker">' + (isT ? 'Hoy · ' : '') + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + '</p>';
   html += '<h2>' + esc(weekPlan(selW).focus) + '</h2><p class="lead">Semana ' + selW + '. Toca una tarjeta para ver el detalle.</p>';
+  var pe = petoFor(d);
+  if (pe) html += '<div class="hcard c-peto" role="note"><span class="ic">' + PETO_IC + '</span><span><span class="hc-k">Peto</span><span class="hc-t" style="display:block">' + esc(pe.t) + '</span><span class="hc-l">' + pe.l.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span></span></div>';
   html += '<button type="button" class="hcard c-ej" data-go="ejercicio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></span><span><span class="hc-k">Ejercicio</span><span class="hc-t" style="display:block">' + esc(ex.t) + '</span><span class="hc-l"><span>' + esc(ex.sub) + '</span></span></span></button>';
   html += '<button type="button" class="hcard c-food" data-go="comidas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3.5 4-3.5 8h3.5"/></svg></span><span><span class="hc-k">Comidas</span><span class="hc-t" style="display:block">' + esc(fs.t) + '</span><span class="hc-l">' + fs.l.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span></span></button>';
   html += '<button type="button" class="hcard c-face" data-go="cara"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.4 0 7 3.4 7 8 0 5-3.3 10-7 10s-7-5-7-10c0-4.6 2.6-8 7-8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/></svg></span><span><span class="hc-k">Cara</span><span class="hc-t" style="display:block">' + esc(TYPES[t].badge) + '</span><span class="hc-l"><span>En la mañana: ' + esc(amSub(selD).toLowerCase()) + '</span></span></span></button>';
@@ -820,6 +832,8 @@ function renderEj(){
   var d = dateOf(selW, selD);
   var html = '<p class="kicker">' + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + ' · Semana ' + selW + '</p>';
   html += '<h2>' + esc(s.t) + '</h2><p class="lead">' + esc(s.sub) + '</p>';
+  var pe = petoFor(d);
+  if (pe) html += '<div class="note purple">' + esc(pe.t) + (iso(d) <= '2026-12-28' ? ': entrena con él puesto.' : ': para entrenar, peto deportivo firme.') + '</div>';
   if (s.b.length) {
     html += '<div class="card">';
     s.b.forEach(function(blk, bi){
