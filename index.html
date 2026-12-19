@@ -498,7 +498,7 @@ var E = {
   armsBackN: {t:'Pesas · Brazos / Espalda', sub:'Rutina normal', b:[{h:'Hoy', it:[['Tu rutina de brazos y espalda','normal']]}, BAND]},
   opt: {t:'Opcional', sub:'Entreno libre o descanso', b:[{h:'Si entrenas', it:[['Cardio suave o movilidad','30–45 min']]}]}
 };
-var SAFE = 'Detén ese ejercicio si sientes dolor (no cansancio), hinchazón o calor nuevo en alguna zona, o mareo. Usa peto deportivo firme y levántate lento de las máquinas.';
+var SAFE = 'Detén ese ejercicio si sientes dolor (no cansancio), hinchazón o calor nuevo en alguna zona, o mareo. Entrena con el peto puesto y levántate lento de las máquinas.';
 var WEEKS = {
   1:{focus:'Caminar y descansar', yes:['Caminatas cortas varias veces al día','Mover tobillos y piernas'], no:['Pesas o gym','Levantar cosas pesadas','Brazos por sobre los hombros','Subir mucho las pulsaciones'], days:[E.w1,E.w1,E.w1,E.w1,E.w1,E.w1,E.w1]},
   2:{focus:'Caminar más', yes:['Caminatas de 30–40 min','Glúteo medio con banda','Puente de glúteo sin peso'], no:['Gym y pesas','Trotar o saltar','Brazos y abdominales','Brazos por sobre los hombros'], days:[E.travel21, walk(30, true), walk(35), E.travel, walk(35, false, '35 min, después del almuerzo'), walk(40, true), E.travel]},
@@ -705,7 +705,7 @@ var CARA_NOTES = [
 function petoFor(d){
   var x = iso(d);
   if (x >= '2026-12-15' && x <= '2026-12-28') return {t:'Peto todo el día', l:['Día y noche, hasta el lunes 28 de diciembre.','Desde el martes 29, solo para dormir.']};
-  if (x >= '2026-12-29' && x <= '2027-01-04') return {t:'Peto solo para dormir', l:['De día ya no es obligatorio, hasta el lunes 4 de enero.','Para entrenar, peto deportivo firme.']};
+  if (x >= '2026-12-29' && x <= '2027-01-04') return {t:'Peto solo para dormir', l:['De día ya no es obligatorio, hasta el lunes 4 de enero.','Para entrenar, ponte el peto.']};
   return null;
 }
 var PETO_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v5c0 2 1.5 3.5 3 4M17 4v5c0 2-1.5 3.5-3 4M5 13h14v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></svg>';
@@ -833,7 +833,7 @@ function renderEj(){
   var html = '<p class="kicker">' + DAYS[selD] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] + ' · Semana ' + selW + '</p>';
   html += '<h2>' + esc(s.t) + '</h2><p class="lead">' + esc(s.sub) + '</p>';
   var pe = petoFor(d);
-  if (pe) html += '<div class="note purple">' + esc(pe.t) + (iso(d) <= '2026-12-28' ? ': entrena con él puesto.' : ': para entrenar, peto deportivo firme.') + '</div>';
+  if (pe) html += '<div class="note purple">' + esc(pe.t) + (iso(d) <= '2026-12-28' ? ': entrena con él puesto.' : ': para entrenar, ponte el peto.') + '</div>';
   if (s.b.length) {
     html += '<div class="card">';
     s.b.forEach(function(blk, bi){
