@@ -373,7 +373,7 @@ function foodDay(w, i){
   if (w === 1) return FD.fuera('Fuera de casa', 'Eliges dentro de lo que haya');
   if (w === 2) {
     return [
-      FD.viaje('Día de viaje', 'Vuelta a casa'),
+      {k:'libre', t:'Vuelta a Copiapó', sub:'En el aeropuerto comes lo que quieras'},
       {k:'custom', meals:S2_MAR},
       {k:'custom', meals:S2_MIE, note:'Esta noche deja lista la watita de mañana y cuece 2 huevos.'},
       FD.viaje('Viaje y Nochebuena', 'Watita para el camino'),
@@ -446,6 +446,7 @@ var E = {
   w1: {t:'Caminatas cortas', sub:'2 a 3 veces al día', b:[{h:'Hoy', it:[['Caminata suave','10–15 min'],['Repítela','2–3 veces en el día']]}], note:'Ritmo de paseo, sin apuro.'},
   rest: {t:'Descanso', sub:'Recupera', b:[], note:'Si te dan ganas, una caminata suave de 20 minutos.'},
   feriado: {t:'Descanso', sub:'Feriado', b:[], note:'Si te dan ganas, una caminata suave de 20–30 minutos.'},
+  travel21: {t:'Día de viaje', sub:'Camina en el aeropuerto', b:[{h:'Hoy', it:[['Camina en el aeropuerto en vez de esperar sentada','20–25 min en total'],['Tobillos en círculos y puntillas en el avión','20 de cada uno']]}]},
   travel: {t:'Día de viaje', sub:'Muévete en las pausas', b:[{h:'Hoy', it:[['Levántate y camina','5 min cada 1–2 horas'],['Tobillos en círculos y puntillas, sentada','20 de cada uno, varias veces']]}]},
   bike: {t:'Bici o caminata', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática suave','30 min'],['o caminata a ritmo cómodo','40 min']]}]},
   long45: {t:'Cardio largo', sub:'Suave', b:[{h:'Elige una', it:[['Bici estática','45 min'],['o caminata inclinada','45 min']]}]},
@@ -499,7 +500,7 @@ var E = {
 var SAFE = 'Detén ese ejercicio si sientes dolor (no cansancio), hinchazón o calor nuevo en alguna zona, o mareo. Usa peto deportivo firme y levántate lento de las máquinas.';
 var WEEKS = {
   1:{focus:'Caminar y descansar', yes:['Caminatas cortas varias veces al día','Mover tobillos y piernas'], no:['Pesas o gym','Levantar cosas pesadas','Brazos por sobre los hombros','Subir mucho las pulsaciones'], days:[E.w1,E.w1,E.w1,E.w1,E.w1,E.w1,E.w1]},
-  2:{focus:'Caminar más', yes:['Caminatas de 30–40 min','Glúteo medio con banda','Puente de glúteo sin peso'], no:['Gym y pesas','Trotar o saltar','Brazos y abdominales','Brazos por sobre los hombros'], days:[walk(25), walk(30, true), walk(35), E.travel, walk(35, false, '35 min, después del almuerzo'), walk(40, true), E.travel]},
+  2:{focus:'Caminar más', yes:['Caminatas de 30–40 min','Glúteo medio con banda','Puente de glúteo sin peso'], no:['Gym y pesas','Trotar o saltar','Brazos y abdominales','Brazos por sobre los hombros'], days:[E.travel21, walk(30, true), walk(35), E.travel, walk(35, false, '35 min, después del almuerzo'), walk(40, true), E.travel]},
   3:{focus:'Vuelve el gym: piernas livianas', yes:['Máquinas de piernas, sentada o de pie','Bici estática suave','Caminatas largas'], no:['Ejercicios boca abajo','Barra sobre los hombros o mancuernas en las manos','Trotar, saltar o remo','Brazos, pecho y abdominales'], days:[E.legsA1, E.bike, E.legsB1, E.feriado, E.legsA1, walk(60, false, '45–60 min'), E.rest]},
   4:{focus:'Piernas moderado', yes:['Cargas de ~65–70 %','Intervalos suaves en bici o caminata inclinada'], no:['Barra sobre los hombros','Trotar y saltar','Brazos y pecho'], days:[E.intervals, E.legsA2, walk(40, true), E.legsB2, E.legsA2, E.long45, E.rest]},
   5:{focus:'Vuelve CrossFit desde el jueves', yes:['Piernas a ~80 %','Hyrox y CrossFit adaptados: piernas y bici'], no:['Brazos y pecho','Trotar y saltar'], days:[E.hyroxA1, E.legsA3, walk(40, true), E.cf1, E.legsB3, E.long45, E.rest]},
@@ -727,6 +728,7 @@ function foodSummary(fd){
   if (fd.k === 'finde') return {t: fd.prep ? 'Finde flexible + meal prep' : 'Finde flexible', l:['Proteína en al menos 2 comidas']};
   if (fd.k === 'viaje') return {t:fd.t, l:['Watita y reglas del plato']};
   if (fd.k === 'fiesta') return {t:fd.t, l:['Disfruta con las reglas del plato']};
+  if (fd.k === 'libre') return {t:fd.t, l:['Día libre: comes lo que quieras']};
   return {t:fd.t, l:['Reglas del plato']};
 }
 function renderHoy(){
@@ -772,6 +774,10 @@ function renderMenu(){
     if (selW === 2 && selD === 3) html += '<div class="note purple">Nochebuena: sirve primero proteína y ensaladas; vino máximo 2 copas, con comida. Al otro día vuelves a las reglas del plato.</div>';
     if (selW === 2 && selD === 6) html += '<div class="note purple">Si llegas con energía, haz la compra de la semana 3 y el meal prep. Si no, compra el lunes y cocina para 3 días.</div>';
     html += reglasCard('Si comes fuera');
+  } else if (fd.k === 'libre') {
+    html += '<h2>' + esc(fd.t) + '</h2><p class="lead">' + esc(fd.sub || '') + '</p>';
+    html += '<div class="note purple">Hoy es libre: elige en el aeropuerto lo que se te antoje. Mañana partes con el menú simple.</div>';
+    html += '<div class="note green">La compra corta de la semana está en 🛒 Compras: para el martes, el miércoles y la watita del jueves 24.</div>';
   } else if (fd.k === 'fiesta') {
     html += '<h2>' + esc(fd.t) + '</h2><p class="lead">' + esc(fd.sub || '') + '</p>';
     html += '<div class="note purple">Disfruta: sirve primero la proteína y las ensaladas, después lo demás. Vino máximo 2 copas, con comida. Mañana vuelves a la pauta.</div>';
