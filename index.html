@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi pauta">
+<title>Mi pauta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#0e0e10;--card:#18181c;--card2:#1e1e24;--border:#2a2a35;--text:#f0eee8;--muted:#888899;
+    --accent1:#c8a96e;--accent2:#7b6fa0;--accent3:#5a8a6a;--accent4:#a06060;--accent5:#5580a0;--accent6:#7a9060;--r:12px;
+  }
+  html{-webkit-text-size-adjust:100%;}
+  body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{padding:calc(40px + env(safe-area-inset-top)) 24px 28px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+  header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(200,169,110,0.12) 0%,transparent 70%);pointer-events:none;}
+  .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent1);font-weight:600;margin-bottom:14px;}
+  h1{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(26px,6vw,44px);line-height:1.1;margin-bottom:14px;font-weight:400;}
+  h1 em{font-style:italic;color:var(--accent1);}
+  .subtitle{font-size:13px;color:var(--muted);max-width:520px;margin:0 auto 20px;line-height:1.6;}
+  .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .tag{font-size:11px;padding:4px 12px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:var(--card);}
+
+  .nav{display:flex;overflow-x:auto;gap:8px;padding:14px 16px;justify-content:flex-start;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;background:rgba(14,14,16,0.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);scrollbar-width:none;}
+  .nav::-webkit-scrollbar{display:none;}
+  .nav-btn:first-child{margin-left:auto;}.nav-btn:last-child{margin-right:auto;}
+  .nav-btn{flex-shrink:0;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;}
+  .nav-btn.active{background:var(--accent1);color:#0e0e10;border-color:var(--accent1);font-weight:600;}
+  .nav-btn:focus-visible{outline:2px solid var(--accent1);outline-offset:2px;}
+
+  main{max-width:820px;margin:0 auto;padding:24px 16px calc(60px + env(safe-area-inset-bottom));}
+  section{display:none;animation:fadeIn .3s ease;}
+  section.visible{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .day-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+  .pill{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',Georgia,serif;font-size:18px;flex-shrink:0;}
+  .day-title{font-family:'DM Serif Display',Georgia,serif;font-size:22px;}
+  .day-sub{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+  .today{display:inline-block;margin-left:8px;font-family:'DM Sans',system-ui,sans-serif;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(200,169,110,0.15);color:var(--accent1);vertical-align:middle;}
+
+  .meal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 16px;margin-bottom:14px;}
+  .meal-card.iron{border-color:rgba(160,96,96,0.55);}
+  .meal-name{font-weight:600;font-size:13px;color:var(--accent1);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .meal-card.iron .meal-name{color:#d79a9a;}
+  .meal-items li{list-style:none;font-size:14px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;}
+  .meal-items li:last-child{border-bottom:none;}
+  .food{color:var(--text);min-width:0;}
+  .grams{color:var(--muted);font-weight:600;font-size:13px;text-align:right;max-width:55%;flex-shrink:0;}
+
+  .note{background:rgba(200,169,110,0.1);border:1px solid rgba(200,169,110,0.3);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--accent1);margin-bottom:16px;line-height:1.6;}
+  .note.green{background:rgba(90,138,106,0.1);border-color:rgba(90,138,106,0.3);color:#90c0a0;}
+  .note.purple{background:rgba(123,111,160,0.1);border-color:rgba(123,111,160,0.3);color:#b0a0d0;}
+  .note.red{background:rgba(160,96,96,0.1);border-color:rgba(160,96,96,0.35);color:#d79a9a;}
+
+  .tips{display:grid;gap:12px;}
+  .tip{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;}
+  .tip-ic{font-size:20px;line-height:1.2;flex-shrink:0;}
+  .tip-t{font-weight:600;font-size:14px;margin-bottom:4px;}
+  .tip-d{font-size:13px;color:var(--muted);line-height:1.55;}
+
+  .shop-cat{margin-bottom:22px;}
+  .shop-title{font-family:'DM Serif Display',Georgia,serif;font-size:18px;color:var(--accent1);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+  .shop-list li{list-style:none;border-bottom:1px solid var(--border);}
+  .shop-list li:last-child{border-bottom:none;}
+  .shop-list label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:10px 0;cursor:pointer;}
+  .shop-check{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent1);}
+  .shop-name{flex:1;min-width:0;}
+  .shop-qty{color:var(--muted);font-size:13px;font-weight:600;text-align:right;max-width:45%;}
+  .shop-list input:checked ~ .shop-name,.shop-list input:checked ~ .shop-qty{text-decoration:line-through;opacity:.45;}
+  .shop-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;font-size:13px;color:var(--muted);}
+  .btn{padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Hierro y minerales · Antiinflamatoria</p>
+  <h1>Pauta <em>Bárbara</em></h1>
+  <p class="subtitle">Gramajes exactos para no comer de más ni de menos. El almuerzo es la comida del hierro; la cena cumple el rol post-entreno.</p>
+  <div class="tags">
+    <span class="tag">🎯 1.950–2.050 kcal</span>
+    <span class="tag">🥩 ~130 g proteína</span>
+    <span class="tag">🩸 Foco hierro</span>
+    <span class="tag">🍚 Meal prep domingo</span>
+    <span class="tag">🍷 Finde flexible</span>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+  <button class="nav-btn" data-s="0">Lunes</button>
+  <button class="nav-btn" data-s="1">Martes</button>
+  <button class="nav-btn" data-s="2">Miércoles</button>
+  <button class="nav-btn" data-s="3">Jueves</button>
+  <button class="nav-btn" data-s="4">Viernes</button>
+  <button class="nav-btn" data-s="5">Finde</button>
+  <button class="nav-btn" data-s="6">✨ Claves</button>
+  <button class="nav-btn" data-s="7">🛒 Compras</button>
+</nav>
+
+<main>
+
+<!-- LUNES -->
+<section id="sec-0">
+  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">L</div><div><div class="day-title">Lunes</div><div class="day-sub">Hyrox</div></div></div>
+  <div class="note green">La leche Protein+ del café ya aporta 12–16 g de proteína, así que la proteína en polvo del café es opcional. Si la sacas, te ahorras unas 60 kcal y la pauta sigue con proteína de sobra.</div>
+  <div class="note">Hyrox es tu día más exigente: no te saltes la colación pre-entreno. La cena es tu comida post-entreno. Después de entrenar, toma agua para reponer lo que sudaste.</div>
+  <div id="m-0"></div>
+</section>
+
+<!-- MARTES -->
+<section id="sec-1">
+  <div class="day-head"><div class="pill" style="background:rgba(123,111,160,0.15);color:var(--accent2)">M</div><div><div class="day-title">Martes</div><div class="day-sub">CrossFit</div></div></div>
+  <div class="note red">Las lentejas tienen hierro vegetal: el pimentón crudo (vitamina C) hace que se absorba mucho mejor.</div>
+  <div id="m-1"></div>
+</section>
+
+<!-- MIERCOLES -->
+<section id="sec-2">
+  <div class="day-head"><div class="pill" style="background:rgba(90,138,106,0.15);color:var(--accent3)">X</div><div><div class="day-title">Miércoles</div><div class="day-sub">Pesas · Brazos</div></div></div>
+  <div class="note red">Los choritos y las almejas están entre los alimentos con más hierro. Sirven los pelados congelados; si no hay, usa camarones en el mismo gramaje.</div>
+  <div id="m-2"></div>
+</section>
+
+<!-- JUEVES -->
+<section id="sec-3">
+  <div class="day-head"><div class="pill" style="background:rgba(160,96,96,0.15);color:var(--accent4)">J</div><div><div class="day-title">Jueves</div><div class="day-sub">CrossFit</div></div></div>
+  <div id="m-3"></div>
+</section>
+
+<!-- VIERNES -->
+<section id="sec-4">
+  <div class="day-head"><div class="pill" style="background:rgba(85,128,160,0.15);color:var(--accent5)">V</div><div><div class="day-title">Viernes</div><div class="day-sub">Pesas · Brazos / Espalda</div></div></div>
+  <div id="m-4"></div>
+</section>
+
+<!-- FINDE -->
+<section id="sec-5">
+  <div class="day-head"><div class="pill" style="background:rgba(122,144,96,0.15);color:var(--accent6)">S/D</div><div><div class="day-title">Sábado y Domingo</div><div class="day-sub">Sábado: entreno opcional · Flexible · Incluye vino</div></div></div>
+  <div class="note green">¿Entrenas el sábado? Come como un día de semana hasta después del entreno: desayuno fijo, colación pre-entreno (yogurt protein + fruta) y un almuerzo con carbohidrato + proteína. Si descansas, sigue la estructura flexible de abajo.</div>
+  <div class="note purple">Mantén la proteína como prioridad en al menos 2 comidas. El resto, con más libertad de cantidad y combinaciones. Tus 2 copas de vino (~150 ml c/u) van acompañando la comida más "libre" del día, no en ayunas.</div>
+  <div class="meal-card">
+    <div class="meal-name">Estructura sugerida</div>
+    <ul class="meal-items">
+      <li><span class="food">Desayuno</span><span class="grams">igual que semana, o más relajado</span></li>
+      <li><span class="food">Almuerzo</span><span class="grams">vacuno, pescado o mariscos + carbo + verdura + palta</span></li>
+      <li><span class="food">Comida libre (1 al día)</span><span class="grams">lo que se te antoje</span></li>
+      <li><span class="food">Vino tinto o blanco</span><span class="grams">2 copas (~150 ml c/u)</span></li>
+    </ul>
+  </div>
+  <div class="note red">Buen día para un plato con mucho hierro: un asado de vacuno magro o unos choritos al vapor con limón.</div>
+</section>
+
+<!-- CLAVES -->
+<section id="sec-6">
+  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">✨</div><div><div class="day-title">Claves de la pauta</div><div class="day-sub">Hierro · Minerales · Antiinflamatoria</div></div></div>
+  <div class="tips" id="tips"></div>
+</section>
+
+<!-- COMPRAS -->
+<section id="sec-7">
+  <div class="day-head"><div class="pill" style="background:rgba(200,169,110,0.15);color:var(--accent1)">🛒</div><div><div class="day-title">Lista de compras</div><div class="day-sub">Para la semana (lunes a viernes)</div></div></div>
+  <div class="note">Cantidades para la semana completa + un pequeño margen. El whey y la creatina no están porque ya los tienes.</div>
+  <div class="note green">El pote de 800 g de griego Protein Quillayes alcanza justo para las 5 colaciones. Si un día lo cambias por un Soprole Protein+ o un Full Pro, es 1 pote en vez de los 150 g. Si no encuentras camote, usa papa en el mismo gramaje.</div>
+  <div class="shop-bar"><span id="shop-count"></span><button class="btn" id="shop-reset" type="button">Desmarcar todo</button></div>
+  <div id="shop-list"></div>
+</section>
+
+</main>
+
+<script>
+const DESAYUNO = {name:"Desayuno (fijo)", items:[
+  ["Whey isolate Gold Standard (o 1 botella Colun Yoghurt Protein Plus)","30 g (1 scoop)"],
+  ["Creatina","5 g"],
+  ["Leche Protein+ vainilla o Power natural (café)","200 ml"],
+  ["Proteína en polvo para el café (opcional)","15 g"],
+  ["Avena","35 g"],
+  ["Berries mix","165 g"]
+]};
+const POSTRE = {name:"Postre", items:[["Jalea con proteína","1 unidad"]]};
+const ALM = "Almuerzo · comida del hierro";
+
+const meals = [
+// LUNES
+[
+  DESAYUNO,
+  {name:"Colación 11:00 h", items:[["Manzana roja","150 g"],["Queso de cabra","30 g"]]},
+  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Posta negra o lomo liso (vacuno magro)","130 g"],["Brócoli","150 g"],["Palta","40 g"],["Jugo de limón","a gusto"]]},
+  {name:"Colación pre-entreno (~17:00 h)", items:[["Yogurt griego Protein Quillayes","150 g"],["Plátano","100 g"]]},
+  {name:"Cena (post-entreno)", items:[["Arroz blanco cocido","150 g"],["Pechuga de pollo (o pavo)","150 g"],["Zanahoria","100 g"],["Espinaca","100 g"]]},
+  POSTRE
+],
+// MARTES
+[
+  DESAYUNO,
+  {name:"Colación 11:00 h", items:[["Piña","150 g"],["Quesillo light","40 g"]]},
+  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Lentejas cocidas","150 g"],["Acelga","150 g"],["Pimentón rojo crudo","80 g"],["Pepitas de zapallo","15 g"],["Palta","40 g"]]},
+  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Mango","100 g"]]},
+  {name:"Cena (post-entreno)", items:[["Pavo","150 g"],["Camote (si no hay: papa)","150 g"],["Espinaca","100 g"]]},
+  POSTRE
+],
+// MIERCOLES
+[
+  DESAYUNO,
+  {name:"Colación 11:00 h", items:[["Plátano","100 g"],["Quesillo light","40 g"]]},
+  {name:ALM, iron:true, items:[["Arroz blanco cocido","120 g"],["Choritos o almejas pelados (si no hay: camarones)","150 g"],["Betarraga","100 g"],["Lechuga","80 g"],["Pepitas de zapallo","15 g"],["Jugo de limón","a gusto"]]},
+  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Berries mix","80 g"]]},
+  {name:"Cena (post-entreno)", items:[["Garbanzos cocidos","150 g"],["Espinaca","100 g"],["Palta","40 g"],["Pan pita integral","60 g"]]},
+  POSTRE
+],
+// JUEVES
+[
+  DESAYUNO,
+  {name:"Colación 11:00 h", items:[["Mango","150 g"],["Queso de cabra","30 g"]]},
+  {name:ALM, iron:true, items:[["Fideos integrales cocidos","120 g"],["Carne molida magra (5–7 % grasa)","130 g"],["Salsa de tomate natural","100 g"],["Brócoli","150 g"]]},
+  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Manzana roja","100 g"]]},
+  {name:"Cena (post-entreno)", items:[["Salmón","150 g"],["Papa cocida","150 g"],["Zanahoria","100 g"],["Lechuga","80 g"]]},
+  POSTRE
+],
+// VIERNES
+[
+  DESAYUNO,
+  {name:"Colación 11:00 h", items:[["Manzana roja","150 g"],["Quesillo light","40 g"]]},
+  {name:ALM, iron:true, items:[["Quinoa cocida","120 g"],["Lomo liso o filete (vacuno magro)","130 g"],["Acelga","150 g"],["Palta","40 g"],["Jugo de limón","a gusto"]]},
+  {name:"Colación pre-entreno", items:[["Yogurt griego Protein Quillayes","150 g"],["Piña","100 g"]]},
+  {name:"Cena (post-entreno)", items:[["Garbanzos cocidos","150 g"],["Espinaca","100 g"],["Pan pita integral","60 g"],["Huevo duro","1 unidad"],["Tomate","100 g"]]},
+  POSTRE
+]
+];
+
+const tips = [
+  ["🥩","El almuerzo es la comida del hierro","Vacuno magro, mariscos o legumbres, siempre con algo de vitamina C en el mismo plato: limón, pimentón crudo, brócoli o tomate."],
+  ["🥛","Lácteos lejos del almuerzo","Yogurt, quesos y leche van en el desayuno, las colaciones y la cena. En el almuerzo, el calcio le quita hierro a la comida."],
+  ["☕","Café y té","Tómalos al menos 1 hora antes o después del almuerzo."],
+  ["🐔","Pollo una vez a la semana","Si no te gusta, cámbialo por pavo o vacuno magro en el mismo gramaje."],
+  ["🫘","Semillas","Las pepitas de zapallo aportan zinc, magnesio y hierro. También sirven 15 g de almendras o nueces en una colación."],
+  ["🐟","Antiinflamatoria","Salmón o jurel 1–2 veces por semana, y cúrcuma, jengibre y aceite de oliva al cocinar."],
+  ["🫀","Hígado (opcional)","Tiene muchísimo hierro, pero también mucha vitamina A: máximo 100 g una vez a la semana."],
+  ["🧂","Sal","Usa sal común con moderación. Evita las sales 'light' o dietéticas: reemplazan el sodio por potasio."],
+  ["💧","Agua","2 a 2,5 litros al día, más los días de entreno."],
+  ["🛋️","Semana sin entrenar","Misma pauta, sin bajar porciones. La colación pre-entreno pasa a ser tu colación de la tarde."]
+];
+
+const shopping = [
+  {cat:"🥩 Proteínas", items:[
+    ["Vacuno magro (posta negra, lomo liso o filete)","300 g"],
+    ["Carne molida magra (5–7 % grasa)","150 g"],
+    ["Pechuga de pollo (o pavo)","150–200 g"],
+    ["Pavo (filete o trutro deshuesado)","150–200 g"],
+    ["Salmón","200 g"],
+    ["Choritos o almejas pelados (congelados sirven)","150–200 g"],
+    ["Huevos","6 unidades"],
+    ["Garbanzos (secos o 2 latas cocidos)","250 g / 2 latas"],
+    ["Lentejas (secas o 1 lata cocida)","100 g / 1 lata"]
+  ]},
+  {cat:"🍚 Carbohidratos", items:[
+    ["Arroz blanco","250 g crudo"],
+    ["Fideos integrales","1 paquete (250 g)"],
+    ["Quinoa","1 paquete (200 g)"],
+    ["Papas","2–3 unidades (300 g)"],
+    ["Camote (si no hay, 1 papa más)","1 unidad (150–200 g)"],
+    ["Pan pita integral","1 paquete"]
+  ]},
+  {cat:"🥦 Verduras", items:[
+    ["Brócoli","300–400 g"],
+    ["Espinaca","1 bolsa grande (300–400 g)"],
+    ["Acelga","1 atado"],
+    ["Pimentón rojo","1 unidad"],
+    ["Tomates","3 unidades"],
+    ["Zanahoria","300 g"],
+    ["Betarraga","2 unidades (200 g)"],
+    ["Lechuga","1 unidad"],
+    ["Palta","3–4 unidades"],
+    ["Limones","4 unidades"]
+  ]},
+  {cat:"🍎 Frutas", items:[
+    ["Manzana roja","4 unidades"],
+    ["Piña","1 unidad (o 250 g ya cortada)"],
+    ["Mango","2 unidades"],
+    ["Plátano","2 unidades"],
+    ["Berries mix (fresco o congelado)","~1 kg"]
+  ]},
+  {cat:"🧀 Lácteos y quesos", items:[
+    ["Yogurt griego Protein Quillayes","1 pote (800 g)"],
+    ["Jalea con proteína","5 unidades"],
+    ["Queso de cabra","60–100 g"],
+    ["Quesillo light","1 unidad (~200–250 g)"],
+    ["Leche Protein+ vainilla o Protein+ Power natural","1 L (5 vasos)"],
+    ["Colun Yoghurt Protein Plus (si lo usas en vez del whey)","5 botellas"]
+  ]},
+  {cat:"🌰 Semillas", items:[
+    ["Pepitas de zapallo","1 bolsita (100 g)"]
+  ]},
+  {cat:"🧂 Otros", items:[
+    ["Aceite de oliva","el que tengas en casa"],
+    ["Sal común (no 'light' ni dietética), pimienta, especias","según tu gusto"],
+    ["Cúrcuma y jengibre","opcional"],
+    ["Vino (tinto o blanco, para el finde)","1 botella"]
+  ]}
+];
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function buildMeals(dayIndex){
+  const c=document.getElementById('m-'+dayIndex);
+  c.innerHTML=meals[dayIndex].map(meal=>
+    `<div class="meal-card${meal.iron?' iron':''}"><div class="meal-name">${esc(meal.name)}</div><ul class="meal-items">${meal.items.map(it=>`<li><span class="food">${esc(it[0])}</span><span class="grams">${esc(it[1])}</span></li>`).join('')}</ul></div>`
+  ).join('');
+}
+function buildTips(){
+  document.getElementById('tips').innerHTML=tips.map(t=>
+    `<div class="tip"><span class="tip-ic" aria-hidden="true">${t[0]}</span><div><div class="tip-t">${esc(t[1])}</div><div class="tip-d">${esc(t[2])}</div></div></div>`
+  ).join('');
+}
+
+/* Compras: lo marcado se guarda en el celular */
+const KEY='mi-pauta-compras-v2';
+function loadChecks(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
+function saveChecks(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+let checks=loadChecks();
+function itemId(cat,name){return cat+'|'+name;}
+function buildShopping(){
+  const c=document.getElementById('shop-list');
+  c.innerHTML=shopping.map(cat=>
+    `<div class="shop-cat"><div class="shop-title">${esc(cat.cat)}</div><ul class="shop-list">${cat.items.map(it=>{
+      const id=itemId(cat.cat,it[0]);
+      return `<li><label><input type="checkbox" class="shop-check" data-id="${esc(id)}"${checks[id]?' checked':''}><span class="shop-name">${esc(it[0])}</span><span class="shop-qty">${esc(it[1])}</span></label></li>`;
+    }).join('')}</ul></div>`
+  ).join('');
+  updateCount();
+}
+function updateCount(){
+  const all=document.querySelectorAll('.shop-check');
+  const done=[...all].filter(x=>x.checked).length;
+  document.getElementById('shop-count').textContent=`${done} de ${all.length} listos`;
+}
+document.getElementById('shop-list').addEventListener('change',e=>{
+  const t=e.target; if(!t.classList.contains('shop-check')) return;
+  if(t.checked) checks[t.dataset.id]=1; else delete checks[t.dataset.id];
+  saveChecks(checks); updateCount();
+});
+document.getElementById('shop-reset').addEventListener('click',()=>{
+  checks={}; saveChecks(checks);
+  document.querySelectorAll('.shop-check').forEach(x=>{x.checked=false;});
+  updateCount();
+});
+
+/* Navegación: abre en el día de hoy */
+const N=8;
+function showSec(i){
+  i=Math.max(0,Math.min(N-1,i|0));
+  document.querySelectorAll('main > section').forEach((s,idx)=>s.classList.toggle('visible', idx===i));
+  document.querySelectorAll('.nav-btn').forEach((b,idx)=>{
+    const on=idx===i; b.classList.toggle('active',on);
+    if(on){b.setAttribute('aria-current','page'); b.scrollIntoView({block:'nearest',inline:'center'});} else b.removeAttribute('aria-current');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelector('.nav').addEventListener('click',e=>{
+  const b=e.target.closest('.nav-btn'); if(!b) return;
+  const i=+b.dataset.s; history.replaceState(null,'','#'+i); showSec(i);
+});
+function todayIndex(){const d=new Date().getDay(); return (d===0||d===6)?5:d-1;}
+
+for(let i=0;i<5;i++) buildMeals(i);
+buildTips();
+buildShopping();
+(function(){
+  const t=todayIndex();
+  const head=document.querySelector('#sec-'+t+' .day-title');
+  if(head) head.insertAdjacentHTML('beforeend','<span class="today">Hoy</span>');
+  const h=parseInt(location.hash.slice(1),10);
+  showSec(Number.isNaN(h)?t:h);
+})();
+
+/* App instalable y sin conexión */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>
