@@ -453,7 +453,7 @@ var WARM = {h:'Calentamiento', it:[C('Bici estática suave','8 min')]};
 var R4 = 'Peso: el que te deja terminar cada serie sintiendo que podrías hacer 4 repeticiones más. Exhala al empujar y no aguantes la respiración.';
 var R3 = 'Peso: el que te deja terminar cada serie con 2–3 repeticiones de sobra.';
 var R2 = 'Peso: el que te deja terminar cada serie con 1–2 repeticiones de sobra.';
-function walk(min, band, sub){ var b = [{h:'Caminata', it:[C('Ritmo cómodo: puedes conversar', min + ' min')]}]; if (band) b.push(BAND); return {t: band ? 'Caminata + glúteo medio' : 'Caminata', sub: sub || (min + ' min'), b:b}; }
+function walk(min, band, sub){ var b = [{h:'Caminata · trotadora o afuera si no hace calor', it:[C('Ritmo cómodo: puedes conversar', min + ' min'),C('En trotadora: plano o inclinación suave','hasta 5 %, sin afirmarte de las barras')]}]; if (band) b.push(BAND); return {t: band ? 'Caminata + glúteo medio' : 'Caminata', sub: sub || (min + ' min'), b:b}; }
 var E = {
   w1: {t:'Caminatas cortas', sub:'2 a 3 veces al día', b:[{h:'Hoy', it:[C('Caminata suave','10–15 min'),C('Repítela','2–3 veces en el día')]}], note:'Ritmo de paseo, sin apuro.'},
   rest: {t:'Descanso', sub:'Recupera', b:[], note:'Si te dan ganas, una caminata suave de 20 minutos.'},
