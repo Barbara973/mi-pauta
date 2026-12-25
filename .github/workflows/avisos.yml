@@ -1,0 +1,49 @@
+# Manda los avisos de la app a las 9:00 y a las 22:00, hora de Chile.
+# GitHub usa hora UTC, así que hay dos horarios por aviso (verano e invierno);
+# el script revisa la hora de Chile y solo manda el que corresponde.
+name: Avisos
+
+on:
+  schedule:
+    - cron: '55 11 * * *'   # 8:55 Chile en verano
+    - cron: '55 12 * * *'   # 8:55 Chile en invierno
+    - cron: '55 0 * * *'    # 21:55 Chile en verano
+    - cron: '55 1 * * *'    # 21:55 Chile en invierno
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Qué aviso mandar: test, am o pm'
+        default: 'test'
+
+permissions:
+  contents: write
+
+concurrency: avisos
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar web-push
+        run: npm install --no-save --no-package-lock --prefix .github/avisos web-push@3.6.7
+      - name: Mandar aviso
+        id: send
+        run: node .github/avisos/enviar.js
+        env:
+          AVISOS: ${{ secrets.AVISOS }}
+          SLOT: ${{ inputs.slot }}
+      - name: Mantener los avisos activos
+        # GitHub pausa los horarios si el repositorio pasa 60 días sin cambios: una vez al mes deja una marca.
+        if: steps.send.outputs.keepalive == 'yes'
+        run: |
+          date -u +%F > .github/avisos/activo.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .github/avisos/activo.txt
+          git commit -m 'Mantener avisos activos' || exit 0
+          git push

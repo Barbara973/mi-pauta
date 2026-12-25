@@ -96,6 +96,18 @@
   .c-food .ic{background:rgba(200,169,110,0.12);color:var(--gold);} .c-food .hc-k{color:var(--gold);}
   .c-face .ic{background:var(--t-shot-bg);color:var(--pink);} .c-face .hc-k{color:var(--pink);}
   .c-peto{cursor:default;} .c-peto .ic{background:var(--purple-bg);color:var(--purple);} .c-peto .hc-k{color:var(--purple);}
+  /* Avisos */
+  .av{margin-top:20px;}
+  .av p{font-size:14px;color:var(--muted);margin-bottom:10px;}
+  .av p strong{color:var(--text);font-weight:600;}
+  .av ol{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;}
+  .av ol li::marker{color:var(--gold);font-weight:700;}
+  .av code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text);}
+  .av-btns{display:flex;flex-wrap:wrap;gap:8px;}
+  .av-btns .btn{font-size:13.5px;padding:10px 16px;text-decoration:none;display:inline-block;}
+  .btn.main{background:var(--gold);border-color:var(--gold);color:#0e0e10;font-weight:700;}
+  .av textarea{width:100%;margin:2px 0 12px;background:var(--card2);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all;}
+  .av .ok{color:var(--done);font-weight:600;}
 
   /* Ejercicio */
   .yesno{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
@@ -783,8 +795,10 @@ function renderHoy(){
   if (pe) html += '<div class="hcard c-peto" role="note"><span class="ic">' + PETO_IC + '</span><span><span class="hc-k">Peto</span><span class="hc-t" style="display:block">' + esc(pe.t) + '</span><span class="hc-l">' + pe.l.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span></span></div>';
   html += '<button type="button" class="hcard c-ej" data-go="ejercicio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></span><span><span class="hc-k">Ejercicio</span><span class="hc-t" style="display:block">' + esc(ex.t) + '</span><span class="hc-l"><span>' + esc(ex.sub) + '</span></span></span></button>';
   html += '<button type="button" class="hcard c-food" data-go="comidas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1-3.5 4-3.5 8h3.5"/></svg></span><span><span class="hc-k">Comidas</span><span class="hc-t" style="display:block">' + esc(fs.t) + '</span><span class="hc-l">' + fs.l.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span></span></button>';
-  html += '<button type="button" class="hcard c-face" data-go="cara"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.4 0 7 3.4 7 8 0 5-3.3 10-7 10s-7-5-7-10c0-4.6 2.6-8 7-8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/></svg></span><span><span class="hc-k">Cara</span><span class="hc-t" style="display:block">' + esc(TYPES[t].badge) + '</span><span class="hc-l"><span>En la mañana: ' + esc(amSub(selD).toLowerCase()) + '</span></span></span></button>';
+  html += '<button type="button" class="hcard c-face" data-go="cara"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.4 0 7 3.4 7 8 0 5-3.3 10-7 10s-7-5-7-10c0-4.6 2.6-8 7-8z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 15c1.5 1.3 3.5 1.3 5 0"/></svg></span><span><span class="hc-k">Cara</span><span class="hc-t" style="display:block">' + esc(TYPES[t].badge) + '</span><span class="hc-l"><span>En la mañana: ' + esc((function(x){ return x.charAt(0).toLowerCase() + x.slice(1); })(amSub(selD))) + '</span></span></span></button>';
+  html += '<div id="avisos"></div>';
   document.getElementById('v-hoy').innerHTML = html;
+  renderAvisos();
 }
 
 function mealCard(m){
@@ -963,12 +977,160 @@ function render(){
   else if (view === 'comidas') renderComidas();
   else if (view === 'ejercicio') renderEj();
   else renderCara();
+  saveAvisos();
+}
+
+
+/* ================= Avisos ================= */
+/* La app deja escritos los textos de los próximos días; el aviso de GitHub solo "toca el timbre"
+   a las 9:00 y a las 22:00, y el celular muestra el texto que corresponde a ese día. */
+var AV_KEY = 'mr-avisos';
+var GH_SECRET_URL = 'https://github.com/Barbara973/mi-pauta/settings/secrets/actions/new';
+var NIGHT_BODY = {shot:'PDRN Shot. Limpia solo con SVR.', mask:'Mascarilla de noche: solo hidratar.', rest:'Solo hidratar y reparar.'};
+function posOf(d){
+  var diff = Math.round((dayStart(d) - START) / 86400000);
+  if (diff < 0) return null;
+  var w = Math.floor(diff / 7) + 1;
+  return w > MAXW ? null : {w:w, i:diff % 7};
+}
+function avisoFor(w, i){
+  var sw = selW, sd = selD;
+  selW = w; selD = i;
+  try {
+    var ex = weekPlan(w).days[i], d = dateOf(w, i), pe = petoFor(d);
+    var fs = foodSummary(foodDay(w, i));
+    var cena = fs.l.filter(function(x){ return /^Cena: /.test(x); })[0];
+    var amParts = [ex.sub, cena || fs.t];
+    if (pe && /todo el día/.test(pe.t)) amParts.push('Peto todo el día');
+    var t = nightTypeFor(i, true), nb;
+    if (t === 'retinal') nb = phase() === 'inicio' ? 'Retinal en sándwich: crema antes y después.' : 'Retinal y después la crema.';
+    else nb = pausa() ? 'Rutina básica: limpiar e hidratar.' : NIGHT_BODY[t];
+    var nx = i === 6 ? {w:w + 1, i:0} : {w:w, i:i + 1};
+    var nex = nx.w <= MAXW ? weekPlan(nx.w).days[nx.i] : null;
+    return {
+      am:{title:'Hoy: ' + ex.t, body:amParts.join(' · ')},
+      pm:{title:TYPES[t].badge, body:nb + (pe ? ' Duerme con el peto.' : '') + (nex ? ' Mañana: ' + nex.t + '.' : '')}
+    };
+  } finally { selW = sw; selD = sd; }
+}
+var avTimer = null;
+function saveAvisos(){
+  if (!('caches' in window)) return;
+  clearTimeout(avTimer);
+  avTimer = setTimeout(function(){
+    var days = {}, base = dayStart(new Date());
+    for (var k = 0; k < 21; k++) {
+      var d = new Date(base); d.setDate(d.getDate() + k);
+      var p = posOf(d); if (!p) continue;
+      try { days[iso(d)] = avisoFor(p.w, p.i); } catch(e){}
+    }
+    var body = JSON.stringify({v:1, hecho:iso(base), days:days});
+    try {
+      caches.open('mr-avisos').then(function(c){ return c.put('./avisos.json', new Response(body, {headers:{'Content-Type':'application/json'}})); }).catch(function(){});
+    } catch(e){}
+  }, 300);
+}
+function b64u(bytes){
+  var s = '';
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function avSupported(){
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!(window.crypto && crypto.subtle);
+}
+function avCard(inner){ return '<section class="card av" aria-label="Avisos"><div class="card-h">Avisos</div>' + inner + '</section>'; }
+function avOffHtml(again){
+  return avCard((again ? '<p><strong>Hay que activarlos de nuevo en este celular</strong> y volver a pegar el código en GitHub.</p>' : '') +
+    '<p>Un aviso a las <strong>9:00</strong> con el ejercicio y la cena del día, y otro a las <strong>22:00</strong> con lo que toca en la cara y el ejercicio de mañana.</p>' +
+    '<div class="av-btns"><button type="button" class="btn main" data-av="on">Activar avisos</button></div><p id="av-msg" class="fine" role="status"></p>');
+}
+function avPasteHtml(code){
+  return avCard('<p class="ok">Avisos activados en este celular.</p><p>Falta un paso, una sola vez:</p>' +
+    '<ol><li>Toca <strong>Copiar código</strong>.</li><li>Toca <strong>Abrir GitHub</strong> y entra con tu cuenta si te lo pide.</li>' +
+    '<li>En <strong>Name</strong> escribe <code>AVISOS</code>, en <strong>Secret</strong> pega el código y toca <strong>Add secret</strong>.</li></ol>' +
+    '<textarea id="av-code" rows="3" readonly aria-label="Código para GitHub">' + esc(code) + '</textarea>' +
+    '<div class="av-btns"><button type="button" class="btn main" data-av="copy">Copiar código</button>' +
+    '<a class="btn" href="' + GH_SECRET_URL + '" target="_blank" rel="noopener">Abrir GitHub</a>' +
+    '<button type="button" class="btn" data-av="test">Probar aviso</button>' +
+    '<button type="button" class="btn" data-av="pasted">Ya lo pegué</button></div><p id="av-msg" class="fine" role="status"></p>');
+}
+function avDoneHtml(){
+  return avCard('<p class="ok">Avisos activados · 9:00 y 22:00</p><p>Pueden llegar unos minutos tarde.</p>' +
+    '<div class="av-btns"><button type="button" class="btn" data-av="test">Probar aviso</button><button type="button" class="btn" data-av="show">Ver código</button></div><p id="av-msg" class="fine" role="status"></p>');
+}
+function avMsg(t){ var m = document.getElementById('av-msg'); if (m) m.textContent = t; }
+function renderAvisos(){
+  var box = document.getElementById('avisos'); if (!box) return;
+  if (!avSupported()) { box.innerHTML = avCard('<p>Este navegador no permite avisos. Abre la app instalada desde Chrome.</p>'); return; }
+  if (Notification.permission === 'denied') { box.innerHTML = avCard('<p>Los avisos están bloqueados. Actívalos en los ajustes del celular: Apps → Chrome → Notificaciones, y vuelve a abrir la app.</p>'); return; }
+  var st = lsJSON(AV_KEY, {});
+  if (!box.innerHTML) box.innerHTML = st.code ? (st.pasted ? avDoneHtml() : avPasteHtml(st.code)) : avOffHtml(false);
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    return reg ? reg.pushManager.getSubscription() : null;
+  }).then(function(sub){
+    var b = document.getElementById('avisos'); if (!b) return;
+    var ok = sub && st.code && st.endpoint === sub.endpoint && Notification.permission === 'granted';
+    b.innerHTML = ok ? (st.pasted ? avDoneHtml() : avPasteHtml(st.code)) : avOffHtml(!!st.code);
+  }).catch(function(){});
+}
+function avActivate(){
+  avMsg('Activando…');
+  var reg, pubRaw, privD;
+  Notification.requestPermission().then(function(perm){
+    if (perm !== 'granted') throw new Error('perm');
+    return navigator.serviceWorker.ready;
+  }).then(function(r){
+    reg = r;
+    return crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign', 'verify']);
+  }).then(function(kp){
+    return Promise.all([crypto.subtle.exportKey('raw', kp.publicKey), crypto.subtle.exportKey('jwk', kp.privateKey)]);
+  }).then(function(k){
+    pubRaw = new Uint8Array(k[0]); privD = k[1].d;
+    return reg.pushManager.getSubscription();
+  }).then(function(old){
+    return old ? old.unsubscribe() : null;
+  }).then(function(){
+    return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pubRaw});
+  }).then(function(sub){
+    var json = JSON.stringify({v:1, s:sub.toJSON(), pub:b64u(pubRaw), priv:privD});
+    var code = b64u(new TextEncoder().encode(json));
+    lsSet(AV_KEY, JSON.stringify({code:code, endpoint:sub.endpoint, pasted:false}));
+    saveAvisos();
+    var b = document.getElementById('avisos'); if (b) b.innerHTML = '';
+    renderAvisos();
+  }).catch(function(e){
+    if (e && e.message === 'perm') { renderAvisos(); avMsg('Sin permiso para avisos: toca Permitir cuando el celular pregunte.'); }
+    else avMsg('No se pudo activar. Revisa que tengas internet y vuelve a intentarlo.');
+  });
+}
+function avCopy(){
+  var st = lsJSON(AV_KEY, {}), ta = document.getElementById('av-code');
+  function fallback(){
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); if (document.execCommand('copy')) { avMsg('Código copiado.'); return; } } catch(e){}
+    avMsg('Mantén apretado el código para copiarlo.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(st.code || '').then(function(){ avMsg('Código copiado. Ahora toca Abrir GitHub.'); }, fallback);
+  else fallback();
+}
+function avTest(){
+  var p = posOf(new Date()), a = p ? avisoFor(p.w, p.i).am : {title:'Mis rutinas', body:'Revisa lo que toca hoy.'};
+  navigator.serviceWorker.ready.then(function(reg){
+    return reg.showNotification(a.title, {body:a.body, icon:'icon-192.png', badge:'badge-96.png', tag:'mr-prueba'});
+  }).then(function(){ avMsg('Listo: así te llegará el aviso de la mañana.'); }, function(){ avMsg('No se pudo mostrar el aviso de prueba.'); });
 }
 
 /* ================= Eventos ================= */
 function go(v){ if (['hoy','comidas','ejercicio','cara'].indexOf(v) < 0) v = 'hoy'; view = v; try { history.replaceState(null, '', '#' + v); } catch(e){} render(); window.scrollTo(0, 0); }
 document.querySelector('.tabbar').addEventListener('click', function(e){ var t = e.target.closest('.tab'); if (t) go(t.getAttribute('data-v')); });
 document.getElementById('v-hoy').addEventListener('click', function(e){ var b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
+document.getElementById('v-hoy').addEventListener('click', function(e){
+  var b = e.target.closest('[data-av]'); if (!b) return;
+  var a = b.getAttribute('data-av'), st = lsJSON(AV_KEY, {});
+  if (a === 'on') avActivate();
+  else if (a === 'copy') avCopy();
+  else if (a === 'test') avTest();
+  else if (a === 'pasted' || a === 'show') { st.pasted = (a === 'pasted'); lsSet(AV_KEY, JSON.stringify(st)); document.getElementById('avisos').innerHTML = ''; renderAvisos(); }
+});
 document.getElementById('days').addEventListener('click', function(e){ var b = e.target.closest('.day'); if (!b) return; selD = +b.getAttribute('data-i'); render(); });
 document.getElementById('wk-prev').addEventListener('click', function(){ if (selW > 1) { selW--; render(); } });
 document.getElementById('wk-next').addEventListener('click', function(){ if (selW < MAXW) { selW++; render(); } });
