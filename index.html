@@ -577,11 +577,16 @@ var P = {
   peptide:{cat:'Sérum calmante', name:'Medicube PDRN Pink Peptide Serum'},
   caracol:{cat:'Sérum hidratante', name:'Caracol The Gentle Serum'},
   cerave:{cat:'Sérum reparador', name:'CeraVe Sérum Hidratante con Ácido Hialurónico'},
-  mask:{cat:'Mascarilla de noche', name:'Medicube Collagen Night Wrapping Mask', tag:'t-mask', tagText:'Peel-off'}
+  mask:{cat:'Mascarilla de noche', name:'Medicube Collagen Night Wrapping Mask', tag:'t-mask', tagText:'Peel-off'},
+  egf:{cat:'Sérum reafirmante', name:'Medicube EGF NAD Firming Serum'},
+  neck:{cat:'Cuello', name:'Medicube PDRN Collagen Gua Sha Neck Cream', tag:'t-retinal', tagText:'Retinol'}
 };
 var ITEMS = [
   {k:'celimax', short:'Celimax', name:'Celimax Vita-A Retinal Shot', what:'Retinal · lunes y sábado. Cuando se acabe, toca "Se acabó" y entra el Medicube.'},
-  {k:'medicube', short:'Medicube Retinal', name:'Medicube Vita A Retinal Volume Booster', what:'Reemplaza al Celimax cuando se acabe. Parte suave (semana de uso 1–2).'},
+  {k:'medicube', short:'Medicube Retinal', name:'Medicube Vita A Retinal Volume Booster', buy:'Stylevana', what:'Reemplaza al Celimax cuando se acabe. Parte suave (semana de uso 1–2).'},
+  {k:'egf', short:'Sérum EGF NAD', name:'Medicube EGF NAD Firming Serum', buy:'Stylevana', what:'De reserva: entra en las noches de descanso cuando se acabe el PDRN Peptide.'},
+  {k:'cuello', short:'Crema de cuello', name:'Medicube PDRN Collagen Gua Sha Neck Cream', buy:'Stylevana (opcional)', what:'Trae retinol: toca "Llegó" cuando lleves unas 3 semanas con el retinal Medicube. Va solo en las noches de retinal, solo en el cuello y sin escote.'},
+  {k:'biodance', short:'Bruma Biodance', name:'Biodance Collagen Peptide Jelly Mist', buy:'Stylevana, si está', what:'Reemplaza a la bruma Eucerin cuando se acabe.'},
   {k:'shot', short:'PDRN Shot', name:'Medicube PDRN Exosome Shot', what:'Espículas · noche del jueves. No se recompra: cuando se acabe, toca "Se acabó".'},
   {k:'cellexia', short:'Cellexia', name:'Cellexia ojos y labios', what:'Eye Lifting Serum mañana y noche · Lip Plumping de día'},
   {k:'parches', short:'Parches', name:'Parches Medicube PDRN Caffeine', what:'Mañanas de martes, jueves y sábado'},
@@ -651,7 +656,7 @@ function vitcDay(i){
 }
 function step(base, extra){ var o = {}, k; for (k in base) o[k] = base[k]; for (k in extra) o[k] = extra[k]; return o; }
 function nightCream(){ return cs.have.ceramidas ? P.cer : P.cream; }
-function restSerum(){ if (!cs.gone.caracol) return P.caracol; if (cs.have.peptide) return P.peptide; if (cs.have.cerave) return P.cerave; return P.caracol; }
+function restSerum(){ if (!cs.gone.caracol) return P.caracol; if (cs.have.peptide) return P.peptide; if (cs.have.egf) return P.egf; if (cs.have.cerave) return P.cerave; return P.caracol; }
 function calmSerum(){ return cs.have.cerave ? P.cerave : restSerum(); }
 
 var FACE_EX = [
@@ -688,6 +693,7 @@ function pmSteps(type, d){
     s.push(step(retinalProduct() || P.retinal, {how:'Una arveja para toda la cara. Lejos de ojos, labios y aletas de la nariz.'}));
     if (cs.have.cellexia) s.push(step(P.eye, {how:'Solo en el contorno, sin tocar la zona del retinal.'}));
     s.push(step(cream, {how: phase() === 'inicio' ? 'Segunda capa del sándwich.' : 'Capa normal para cerrar.'}));
+    if (cs.have.cuello) s.push(step(P.neck, {how:'Solo en el cuello, sin escote. Desliza el cabezal gua sha desde abajo hacia la mandíbula, suave.'}));
   } else if (type === 'shot') {
     s.push(step(P.shot, {how:'En toda la cara, lejos de ojos y labios. Masajea suave; un leve picor es normal.'}));
     s.push(step(calmSerum(), {how:'Calma y repara después del shot.'}));
@@ -936,7 +942,7 @@ function rowHtml(it){
   }
   var btn = off ? '<button type="button" class="arr-btn" data-regain="' + it.k + '">Deshacer</button>'
     : (on ? '<button type="button" class="arr-btn" data-finish="' + it.k + '">Se acabó</button>' : '<button type="button" class="arr-btn" data-have="' + it.k + '">Llegó</button>');
-  return '<li class="arr-row' + (off ? ' off' : (on ? ' on' : '')) + '"><div class="arr-txt"><span class="arr-name">' + esc(it.name) + '</span><span class="arr-what">' + esc(off ? 'Se acabó.' : it.what) + '</span>' + extra + '</div>' + btn + '</li>';
+  return '<li class="arr-row' + (off ? ' off' : (on ? ' on' : '')) + '"><div class="arr-txt"><span class="arr-name">' + esc(it.name) + '</span><span class="arr-what">' + esc(off ? 'Se acabó.' : ((!on && it.buy) ? 'Por comprar en ' + it.buy + '. ' : '') + it.what) + '</span>' + extra + '</div>' + btn + '</li>';
 }
 function endRowHtml(it){
   var off = !!cs.gone[it.k];
@@ -968,8 +974,9 @@ function renderCara(){
   document.getElementById('pm-sub').textContent = TYPES[t].badge;
   renderSteps('am', 'am-count', 'am', amSteps(selD));
   renderSteps('pm', 'pm-count', 'pm', pmSteps(t, PLAN[selD].pm));
-  document.getElementById('am-foot').textContent = cs.have.bruma
-    ? 'Reaplica protector 2 o 3 veces al día: antes, rocía la bruma Eucerin a unos 15 cm, da toquecitos hasta que se absorba y después el protector.'
+  var mist = cs.have.bruma ? 'la bruma Eucerin' : (cs.have.biodance ? 'la bruma Biodance' : '');
+  document.getElementById('am-foot').textContent = mist
+    ? 'Reaplica protector 2 o 3 veces al día: antes, rocía ' + mist + ' a unos 15 cm, da toquecitos hasta que se absorba y después el protector.'
     : 'Reaplica protector 2 o 3 veces durante el día.';
   renderProducts();
   document.getElementById('cara-rules').innerHTML = CARA_RULES.map(function(r){ return '<li>' + r + '</li>'; }).join('');
