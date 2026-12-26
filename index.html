@@ -654,11 +654,17 @@ function nightCream(){ return cs.have.ceramidas ? P.cer : P.cream; }
 function restSerum(){ if (!cs.gone.caracol) return P.caracol; if (cs.have.peptide) return P.peptide; if (cs.have.cerave) return P.cerave; return P.caracol; }
 function calmSerum(){ return cs.have.cerave ? P.cerave : restSerum(); }
 
+var FACE_EX = [
+  {cat:'Ejercicio facial · 1 de 3', name:'Levantar mejillas', how:'Boca en O y labio de arriba sobre los dientes. Sonríe para subir las mejillas, con los dedos apoyados suave arriba de ellas. Bájalas y súbelas 10 veces; 2 rondas. Sin arrugar la frente.', plain:true},
+  {cat:'Ejercicio facial · 2 de 3', name:'Esculpir mejillas', how:'Sonríe sin mostrar los dientes, con los labios apretados. Aprieta más la sonrisa, desliza los dedos desde las comisuras hasta lo alto de las mejillas y aguanta 20 segundos. 3 veces.', plain:true},
+  {cat:'Ejercicio facial · 3 de 3', name:'Cuello', how:'Mira al techo y empuja el labio de abajo hacia adelante, como dando un beso. Aguanta 10 segundos; 5 veces.', plain:true}
+];
 function amSteps(i){
   var d = PLAN[i].am, s = [];
   var prevNight = (i === 0 && selW === 2) ? 'rest' : nightTypeFor((i + 6) % 7, true);
   if (d.peel && !pausa() && prevNight === 'mask') s.push({cat:'Primero', name:'Retira la mascarilla de anoche', how:'Despega desde los bordes y enjuaga con agua tibia.', plain:true});
   else s.push(step(P.svr, {name:'SVR Topialyse o Nivea Rose Care', how:'O solo agua tibia si amaneces muy seca.'}));
+  if (!pausa()) FACE_EX.forEach(function(x){ s.push(x); });
   if (d.patches && cs.have.parches && !isTravel()) s.push(step(P.patches, {how:'15 a 20 minutos. Al sacarlos, da toquecitos con la esencia que queda.'}));
   if (glowDay(i)) s.push(step(P.glow, {how:'Solo los miércoles; ese día no va vitamina C. Capa generosa en cara, cuello y escote, y protector también en el escote.'}));
   else if (vitcDay(i)) s.push(step(P.vitc, {how:'4 o 5 gotas en cara y cuello.'}));
