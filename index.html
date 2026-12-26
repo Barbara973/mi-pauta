@@ -655,9 +655,10 @@ function restSerum(){ if (!cs.gone.caracol) return P.caracol; if (cs.have.peptid
 function calmSerum(){ return cs.have.cerave ? P.cerave : restSerum(); }
 
 var FACE_EX = [
-  {cat:'Ejercicio facial · 1 de 3', name:'Levantar mejillas', how:'Boca en O y labio de arriba sobre los dientes. Sonríe para subir las mejillas, con los dedos apoyados suave arriba de ellas. Bájalas y súbelas 10 veces; 2 rondas. Sin arrugar la frente.', plain:true},
-  {cat:'Ejercicio facial · 2 de 3', name:'Esculpir mejillas', how:'Sonríe sin mostrar los dientes, con los labios apretados. Aprieta más la sonrisa, desliza los dedos desde las comisuras hasta lo alto de las mejillas y aguanta 20 segundos. 3 veces.', plain:true},
-  {cat:'Ejercicio facial · 3 de 3', name:'Cuello', how:'Mira al techo y empuja el labio de abajo hacia adelante, como dando un beso. Aguanta 10 segundos; 5 veces.', plain:true}
+  {cat:'Ejercicio facial · 1 de 4', name:'Levantar mejillas', how:'Boca en O y labio de arriba sobre los dientes. Sonríe para subir las mejillas, con los dedos apoyados suave arriba de ellas. Bájalas y súbelas 10 veces; 2 rondas. Sin arrugar la frente.', plain:true},
+  {cat:'Ejercicio facial · 2 de 4', name:'Esculpir mejillas', how:'Sonríe sin mostrar los dientes, con los labios apretados. Aprieta más la sonrisa, desliza los dedos desde las comisuras hasta lo alto de las mejillas y aguanta 20 segundos. 3 veces.', plain:true},
+  {cat:'Ejercicio facial · 3 de 4', name:'Cara de pescado', how:'Mete las mejillas hacia adentro, como cara de pescado, y aguanta 5 segundos. Suelta y repite 10 veces.', plain:true},
+  {cat:'Ejercicio facial · 4 de 4', name:'Cuello', how:'Mira al techo y empuja el labio de abajo hacia adelante, como dando un beso. Aguanta 10 segundos; 5 veces.', plain:true}
 ];
 function amSteps(i){
   var d = PLAN[i].am, s = [];
