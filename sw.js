@@ -1,6 +1,6 @@
 /* Guarda la app para abrirla sin conexión, la actualiza sola cuando hay versión nueva
    y muestra los avisos de la mañana y de la noche. */
-const CACHE = 'mis-rutinas-v3';
+const CACHE = 'mis-rutinas-v4';
 const AVISOS = 'mr-avisos';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './badge-96.png'];
 
